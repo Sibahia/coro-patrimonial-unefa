@@ -46,7 +46,7 @@ pm2 save
 pm2 startup
 ```
 
-`ecosystem.config.cjs` define `name`, `script: ./index.js`, `max_memory_restart: 1000M`, logs en `logs/` y `PORT=18516` por defecto.
+`ecosystem.config.cjs` define `name`, `script: ./app.js`, `max_memory_restart: 1000M`, logs en `logs/` y `PORT=18516` por defecto.
 
 Recarga sin downtime:
 

@@ -1,7 +1,7 @@
 module.exports = {
   apps: [{
     name: process.env.APP_NAME || 'prj16-coro-patrimonial-ia',
-    script: './index.js',
+    script: './app.js',
     cwd: __dirname,
     watch: false,
     max_memory_restart: '1000M',

@@ -171,3 +171,23 @@ Registro de errores, soluciones y parches aplicados.
 **Solución:** `outputPath: { base: "../backend/public", browser: "" }` en `angular.json`, de modo que el build escribe directamente en la carpeta servida.
 
 **Verificación:** `backend/public/index.html` y assets con hash presentes tras `npm run build`.
+
+## ES-018 - `npm start` y `npm run seed` apuntaban a rutas anteriores (`index.js` y `scripts/seeders/seed.js`) (2026-12-12)
+
+**Síntoma:** al ejecutar `npm start` o `npm run seed`, Node fallaba por módulo inexistente (`index.js`, `scripts/seeders/seed.js` y `../../databases/mongoDb/connection.js`).
+
+**Causa:** tras mover `index.js` → `app.js` y `scripts/seeders/seed.js` → `seed/seed.js`, quedaron referencias antiguas en `package.json`, `ecosystem.config.cjs` y el import relativo de `seed/seed.js`.
+
+**Solución:** actualizar `main`, `dev`, `start` y `seed` en `backend/package.json`, `script` en `backend/ecosystem.config.cjs` e importar `../databases/mongoDb/connection.js` en `backend/seed/seed.js`.
+
+**Verificación:** arranque de `backend/app.js` y ejecución de `seed/seed.js` validados contra MongoDB en memoria.
+
+## ES-019 - `ng build` de producción fallaba descargando Google Fonts (2026-12-12)
+
+**Síntoma:** `npm run build` fallaba con `Inlining of fonts failed ... socket hang up` contra `fonts.googleapis.com`.
+
+**Causa:** la configuración `production` de `@angular/build:application` intentaba descargar e inlinear fuentes externas durante el build.
+
+**Solución:** configurar `optimization.fonts.inline = false` en `frontend/angular.json` y sincronizar `frontend/package-lock.json`.
+
+**Verificación:** `npm ci` + `npm run build` compilan sin conexión externa en `backend/public/`.

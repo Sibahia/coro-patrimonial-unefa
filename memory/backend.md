@@ -68,3 +68,7 @@ Decisiones y estado del backend (`backend/`). Stack: Node.js 26 ESM, Express 5, 
 **Motivo:** pruebas reproducibles en CI sin servicios externos.
 
 **Consecuencia:** `npm test` no requiere MongoDB local. Los tests cubren modelos, auth, CRUD, guía, recomendaciones, uploads y sockets.
+
+## Bitácora
+
+- 2026-12-12 backend Corregidos `backend/package.json` (`app.js`, `seed/seed.js`), `backend/ecosystem.config.cjs` (`./app.js`) y el import de conexión en `backend/seed/seed.js`; `npm test` 28/28 en verde.

@@ -59,3 +59,7 @@ Decisiones y estado de la SPA (`frontend/`). Angular 22 Standalone + Signals, Bo
 **Motivo:** Express sirve la SPA compilada con fallback `/*path`; un solo artefacto de despliegue.
 
 **Consecuencia:** no se versiona el build; se regenera antes de empaquetar o desplegar.
+
+## Bitácora
+
+- 2026-12-12 frontend Deshabilitada la descarga/inlining de Google Fonts en producción en `angular.json` y actualizado `package-lock.json`; `npm run build` hacia `backend/public` y `npm test` (2/2) en verde.

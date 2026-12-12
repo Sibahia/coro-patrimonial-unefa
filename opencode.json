@@ -7,10 +7,21 @@
     "context/business_rules.md",
     "context/api_contracts.md",
     "memory/backend.md",
-    "memory/frontend.md"
+    "memory/frontend.md",
+    "memory/mobile.md"
+  ],
+  "plugins": [
+    "./.opencode/plugins/project-guard.ts"
   ],
   "permission": {
-    "edit": "allow",
-    "bash": "allow"
+    "bash": {
+      "rm -rf*": "ask",
+      "git commit*": "ask",
+      "git push*": "ask"
+    },
+    "edit": {
+      ".env": "deny",
+      "**/.env": "deny"
+    }
   }
 }

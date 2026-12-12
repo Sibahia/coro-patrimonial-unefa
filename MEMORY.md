@@ -9,6 +9,7 @@
 | [`memory/architecture_decisions.md`](memory/architecture_decisions.md) | Decisiones transversales (stack, seguridad, borrado lógico) |
 | [`memory/backend.md`](memory/backend.md) | Modelos, CRUD, guía IA, validación y pruebas |
 | [`memory/frontend.md`](memory/frontend.md) | Rutas, servicios, diseño, mapa y experiencia |
+| [`memory/mobile.md`](memory/mobile.md) | Alcance futuro Kotlin MVVM y contrato de API |
 | [`memory/error_solutions.md`](memory/error_solutions.md) | Errores encontrados, causa y solución |
 
 ## Estado actual (2026-12-12)

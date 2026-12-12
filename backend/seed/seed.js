@@ -1,6 +1,6 @@
 import 'dotenv/config';
 import bcrypt from 'bcryptjs';
-import { connectDatabase, disconnectDatabase } from '../../databases/mongoDb/connection.js';
+import { connectDatabase, disconnectDatabase } from '../databases/mongoDb/connection.js';
 import User from '../api/users/user.model.js';
 import PointOfInterest from '../api/points-of-interest/point-of-interest.model.js';
 import HeritageHouse from '../api/heritage-houses/heritage-house.model.js';
