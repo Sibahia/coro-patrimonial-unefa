@@ -1,77 +1,63 @@
-# Coro Patrimonial UNEFA
+# FalconnSync / Coro Patrimonial Inteligente (`prj16-coro-patrimonial-ia`)
 
-Plataforma web y móvil para gestionar y difundir el patrimonio cultural del Coro de la UNEFA: integrantes, repertorio, eventos y archivo histórico (fotografías, documentos, audios y videos).
+Plataforma Full Stack georreferenciada e inteligente para la preservación digital, guía turística interactiva y reporte ciudadano de incidencias en el **Centro Histórico de Santa Ana de Coro y Puerto de La Vela** (Patrimonio Mundial UNESCO, Estado Falcón, Venezuela).
 
-## Requisitos
+## Correspondencia con el Proyecto Asignado
 
-- **Node.js 26+** (ver `.nvmrc`). Se recomienda [fnm](https://github.com/Schniz/fnm): `fnm use` al entrar a la carpeta selecciona la versión correcta.
-- MongoDB (local o Atlas).
-- npm 11+.
+Este repositorio ha sido reorientado y estructurado específicamente para el proyecto **N° 16 — FalconnSync / Coro Patrimonial Inteligente (Coro 360)**:
+- **Carpeta raíz / ZIP:** `prj16-coro-patrimonial-ia/` con `backend/` directamente en la raíz.
+- **Puerto oficial:** `18516`
+- **Base de datos MongoDB:** `db_prj16_coro_patrimonial`
+- **Runtime:** Node.js `>= 26` (ESM `"type": "module"`), Express `5.1`, Mongoose `8.18`, **Zod** para validación de esquemas, Socket.IO `4.8` y conector MCP de alertas por Telegram.
 
-## Estructura
+## Los 8 Modelos del Dominio
 
-```text
-context/    → contexto de negocio, reglas y contratos de API
-skills/     → guías metodológicas
-memory/     → decisiones de arquitectura y soluciones
-projects/
-  backend/  → API REST + Socket.IO (Express 5, Mongoose, JWT)
-  frontend/ → SPA Angular (Standalone + Signals)
-  mobile/   → App Android Kotlin (MVVM + Retrofit)
-```
+| # | Modelo | Carpeta API | Propósito | Borrado lógico | Estado funcional separado |
+|---|---|---|---|---|---|
+| 1 | `User` | `backend/api/users` | Usuarios (`admin`, `editor`, `guide`, `citizen`) | `status: Boolean` | — |
+| 2 | `RefreshToken` | `backend/api/auth` | Sesiones JWT y rotación segura | `status: Boolean` | `revokedAt` |
+| 3 | `Asset` | `backend/api/uploads` | Imágenes, audioguías, documentos y APKs | `status: Boolean` | — |
+| 4 | `Monument` | `backend/api/monuments` | Casonas coloniales y monumentos | `status: Boolean` | `conservationStatus`, `publicationStatus` |
+| 5 | `PointOfInterest` | `backend/api/pois` | Puntos de interés, plazas, posadas y comercios | `status: Boolean` | `publicationStatus` |
+| 6 | `TourRoute` | `backend/api/tours` | Recorridos peatonales con waypoints GPS | `status: Boolean` | `publicationStatus` |
+| 7 | `Incident` | `backend/api/incidents` | Reportes ciudadanos de deterioro + Socket.IO + Telegram | `status: Boolean` | `incidentStatus`, `severity` |
+| 8 | `Event` | `backend/api/events` | Agenda de visitas guiadas y actividades | `status: Boolean` | `eventStatus` |
 
-## Backend
+Además, el endpoint `/api/guide/summary` consolida monumentos, puntos de interés, recorridos y eventos publicados para la vista de Guía Turístico y el Agente de IA.
 
-```bash
-cd projects/backend
-cp .env.example .env      # configurar MONGO_URI y secretos
-npm ci
-npm run dev               # node --watch, puerto 3500 por defecto
-npm run seed              # datos iniciales (admin + contenido de ejemplo)
-npm start                 # producción
-```
+## Requisitos y Ejecución del Backend
 
-Verificación rápida: `GET http://localhost:3500/api/health`.
-
-Si `fnm use` no funciona en tu shell, activa Node 26 anteponiendo su ruta al PATH:
-
-```powershell
-$node26 = fnm exec --using=26 -- node -p "process.execPath"
-$env:PATH = (Split-Path $node26) + ";" + $env:PATH
-```
-
-### Sin MongoDB local
+- **Node.js `>= 26`** (ver `.nvmrc`) y **npm `>= 11`**.
+- **MongoDB** local o Atlas (o modo en memoria sin instalación previa).
 
 ```bash
-cd projects/backend
-npm run dev:memory        # MongoDB en memoria + API en http://127.0.0.1:3500
+cd backend
+cp .env.example .env      # PORT=18516 y MONGO_URI=mongodb://127.0.0.1:27017/db_prj16_coro_patrimonial
+npm install
+npm run seed              # Siembra usuarios, 5 monumentos de Coro, POIs, recorrido, incidencia y evento
+npm run dev               # Servidor en http://localhost:18516
 ```
 
-Siembra `admin@coro.local`, `editor@coro.local` y `viewer@coro.local` (contraseña `CoroUnefa2026!`). Los datos se pierden al detener el proceso.
-
-## Pruebas y evidencias
+### Modo rápido sin MongoDB instalado
 
 ```bash
-cd projects/backend
-npm test                  # 27 pruebas: 27 pass, 0 fail
-npm run test:tap          # reporte TAP
-npm run test:coverage     # 91,17 % líneas · 90,80 % funciones · 79,20 % ramas
+cd backend
+npm run dev:memory        # Levanta MongoDB en memoria + semillas en http://127.0.0.1:18516
 ```
 
-- [Evidencia de pruebas](docs/evidencias/backend_tests.md) · [TAP](docs/evidencias/backend-test-results.tap) · [Cobertura](docs/evidencias/backend-coverage.txt)
-- [Matriz de entregables](docs/evidencias/matriz_entregables.md)
-- CI: `.github/workflows/backend-tests.yml` (Node 26, `npm ci`, `npm test`, cobertura)
+### Pruebas automatizadas
 
-## Documentación
+```bash
+cd backend
+npm test
+npm run test:coverage
+```
 
-- [Documento principal](docs/documento_principal.md) · [Estudio](docs/estudio_investigacion.md)
-- [Requerimientos y casos de uso](docs/requerimientos_casos_de_uso.md) · [Arquitectura y modelo de datos](docs/arquitectura_modelo_datos.md) · [Planificación y riesgos](docs/planificacion_riesgos.md)
-- [Manual de instalación](docs/manual_instalacion.md) · [Contrato de API](context/api_contracts.md) · [Despliegue en Render](docs/despliegue_render.md)
-- **Postman (referencia principal):** importar `docs/postman/coro-patrimonial-unefa.postman_collection.json` con `docs/postman/Local.postman_environment.json`. Evidencia: [Newman](docs/evidencias/postman-run.txt).
-- **Bruno (apoyo local):** `projects/backend/bruno/`. Evidencia: [ejecución local](docs/evidencias/bruno-local-run.txt).
+## Estructura de Documentación e OpenCode
 
-## Convenciones del repositorio
-
-- La rama `main` está protegida: **solo se puede actualizar mediante Pull Request**, con squash merge y borrado automático de la rama del PR.
-- Los identificadores de entidades, campos, colecciones y rutas van en **inglés**; la documentación narrativa puede estar en español.
-- Los secretos y `projects/backend/backup.doc` están excluidos del repositorio público.
+- [AGENTS.md](./AGENTS.md) — Reglas maestras multi-agente.
+- [MEMORY.md](./MEMORY.md) — Índice de memoria persistente (`memory/backend.md`, `memory/frontend.md`, `memory/architecture_decisions.md`, `memory/error_solutions.md`).
+- [opencode.json](./opencode.json) y [.opencode/](./.opencode) — Configuración de OpenCode y agentes especializados.
+- [context/](./context) — Contexto del sistema, reglas de negocio y contratos de API.
+- [skills/](./skills) — Guías metodológicas por especialidad.
+- [infra-docs/](./infra-docs) — Documentación técnica numerada (`01` a `06`).

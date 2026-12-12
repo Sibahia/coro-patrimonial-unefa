@@ -1,57 +1,41 @@
-# api_contracts.md
+# api_contracts.md — Contratos REST y Socket.IO (`prj16-coro-patrimonial-ia`)
 
-Contrato de la API REST y eventos Socket.IO. Base URL: `/api`. Todas las respuestas usan el envelope `{ ok, data }` o `{ ok: false, error: { code, message, details? } }`.
+- **Base URL local:** `http://localhost:18516/api`
+- **Base de datos:** `db_prj16_coro_patrimonial`
+- **Envelope estándar:**
+  - Éxito: `{ "ok": true, "data": ... }`
+  - Error: `{ "ok": false, "error": { "code": "...", "message": "...", "details": [...] } }`
+- **Paginación:** `?page=1&limit=20` → `{ items, total, page, limit, pages }`
 
-## Convenciones
+## Endpoints REST
 
-- Autenticación: `Authorization: Bearer <accessToken>` + cookie httpOnly `refreshToken`.
-- Paginación: `?page=1&limit=20` → `{ items, total, page, limit, pages }`.
-- Búsqueda y filtros: `?search=&tag=&type=&year=&featured=true`.
-- Roles requeridos se indican entre paréntesis; `public` no requiere token.
-
-## Resumen de endpoints
-
-| Método | Ruta | Descripción | Rol |
+| Método | Ruta | Descripción | Acceso |
 |---|---|---|---|
-| GET | `/api/health` | Estado del servicio | public |
-| POST | `/api/auth/register` | Crear usuario | admin |
-| POST | `/api/auth/login` | Iniciar sesión | public |
-| POST | `/api/auth/refresh` | Rotar refresh token | cookie |
-| POST | `/api/auth/logout` | Cerrar sesión | viewer+ |
-| GET | `/api/auth/me` | Usuario actual | viewer+ |
-| GET/POST | `/api/users` | Listar / crear usuarios | admin |
-| GET/PUT/DELETE | `/api/users/:id` | Detalle / editar / desactivar | admin |
-| GET/POST | `/api/members` | Listar / crear integrantes | public GET, editor+ POST |
-| GET/PUT/DELETE | `/api/members/:id` | Detalle / editar / dar de baja | public GET, editor+ |
-| GET/POST | `/api/works` | Listar / crear obras | public GET, editor+ POST |
-| GET/PUT/DELETE | `/api/works/:id` | Detalle / editar / retirar | public GET, editor+ |
-| GET/POST | `/api/events` | Listar / crear eventos | public GET, editor+ POST |
-| GET/PUT/DELETE | `/api/events/:id` | Detalle / editar / retirar | public GET, editor+ |
-| GET/POST | `/api/heritage` | Listar / crear piezas | public GET, editor+ POST |
-| GET/PUT/DELETE | `/api/heritage/:id` | Detalle / editar / retirar | public GET, editor+ |
-| GET/POST | `/api/monuments` | Listar / crear monumentos | public GET, editor+ POST |
-| GET/PUT/DELETE | `/api/monuments/:id` | Detalle / editar / retirar | public GET, editor+ |
-| POST | `/api/uploads` | Subir archivo (`multipart/form-data`, campo `file`, `folder`) | editor+ |
-| GET | `/uploads/:folder/:file` | Entregar archivo estático | public |
+| GET | `/api/health` | Estado del servidor | Público |
+| GET | `/api/guide/summary` | Resumen consolidado para Guía Turístico y Agente IA | Público |
+| POST | `/api/auth/register` | Registrar usuario | `admin` |
+| POST | `/api/auth/login` | Iniciar sesión (Access JWT + Refresh cookie) | Público |
+| POST | `/api/auth/refresh` | Rotar refresh token | Cookie |
+| POST | `/api/auth/logout` | Cerrar sesión | Autenticado |
+| GET | `/api/auth/me` | Perfil actual | Autenticado |
+| GET/POST | `/api/users` | Listar / crear usuarios | `admin` |
+| GET/PUT/DELETE | `/api/users/:id` | Detalle / editar / desactivar (`status: false`) | `admin` |
+| GET/POST | `/api/monuments` | Casonas y monumentos (`multipart/form-data` en `images`) | GET público, POST `editor+` |
+| GET/PUT/DELETE | `/api/monuments/:id` | Detalle / editar / borrado lógico (`status: false`) | GET público, PUT/DEL `editor+` |
+| GET/POST | `/api/pois` | Puntos de interés, posadas y comercios | GET público, POST `editor+` |
+| GET/PUT/DELETE | `/api/pois/:id` | Detalle / editar / borrado lógico | GET público, PUT/DEL `editor+` |
+| GET/POST | `/api/tours` | Recorridos peatonales y waypoints | GET público, POST `editor+` |
+| GET/PUT/DELETE | `/api/tours/:id` | Detalle / editar / borrado lógico | GET público, PUT/DEL `editor+` |
+| GET/POST | `/api/incidents` | Reportes ciudadanos (`multipart/form-data` en `photo`) | Público |
+| GET/PUT/DELETE | `/api/incidents/:id` | Detalle / actualizar estado (`guide+`) / borrado (`editor+`) | Mixto |
+| GET/POST | `/api/events` | Visitas guiadas y agenda turística | GET público, POST `guide+` |
+| GET/PUT/DELETE | `/api/events/:id` | Detalle / editar / borrado lógico | GET público, PUT `guide+`, DEL `editor+` |
+| POST | `/api/uploads` | Subida de `images`, `documents`, `audios`, `apks` | `editor+` |
 
-### Subida de imágenes en monumentos
+## Eventos Socket.IO (`/socket.io`)
 
-`POST /api/monuments` y `PUT /api/monuments/:id` aceptan `multipart/form-data` con el campo de archivos `images` (uno o varios). Las extensiones permitidas son `jpg`, `jpeg`, `png` y `webp`; los archivos se guardan en `/uploads/images/` con nombre `<timestamp>-<random>.<ext>` y sus URLs se añaden a `images`. En `PUT` las imágenes nuevas se agregan a las existentes.
-
-## Eventos Socket.IO
-
-| Evento | Payload | Descripción |
+| Evento | Payload | Disparador |
 |---|---|---|
-| `content:published` | `{ entity: 'Work'\|'Event'\|'HeritageItem', id, title }` | Se emite al publicar contenido |
-
-## Códigos de error
-
-| Código | HTTP | Significado |
-|---|---|---|
-| `VALIDATION_ERROR` | 400 | Datos inválidos |
-| `UNAUTHORIZED` | 401 | Token ausente/inválido/expirado |
-| `FORBIDDEN` | 403 | Rol insuficiente |
-| `NOT_FOUND` | 404 | Recurso o endpoint inexistente |
-| `CONFLICT` | 409 | Valor duplicado (email) |
-| `RATE_LIMITED` | 429 | Demasiadas peticiones |
-| `SERVER_ERROR` | 500 | Error interno (mensaje legible) |
+| `new_incident` | Documento completo de `Incident` | Al crear reporte ciudadano (`POST /api/incidents`) |
+| `incident:updated` | `{ id, incidentStatus, severity }` | Al actualizar estado de incidencia (`PUT /api/incidents/:id`) |
+| `content:published` | `{ entity, id, title }` | Al crear/publicar `Monument`, `PointOfInterest`, `TourRoute` o `Event` |

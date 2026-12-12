@@ -1,0 +1,13 @@
+{
+  "appName": "Coro Patrimonial 360",
+  "packageName": "ve.edu.unefa.coropatrimonial",
+  "latestVersion": "1.0.0",
+  "versionCode": 100,
+  "releaseDate": "2026-12-11",
+  "apkUrl": "/uploads/apks/coro-patrimonial-1.0.0.apk",
+  "mandatoryUpdate": false,
+  "changelog": [
+    "Guía turística georreferenciada de Santa Ana de Coro",
+    "Reporte ciudadano de incidencias con GPS y cámara"
+  ]
+}

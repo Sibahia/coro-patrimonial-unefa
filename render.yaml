@@ -1,13 +1,11 @@
-# Render Blueprint — API Coro Patrimonial UNEFA
-# Crear desde: https://dashboard.render.com/ → New → Blueprint
-# La documentación completa está en docs/despliegue_render.md
+# Render Blueprint — FalconnSync / Coro Patrimonial Inteligente (prj16-coro-patrimonial-ia)
 services:
   - type: web
-    name: coro-patrimonial-unefa-api
+    name: prj16-coro-patrimonial-ia-api
     runtime: node
     region: oregon
     plan: free
-    rootDir: projects/backend
+    rootDir: backend
     buildCommand: npm ci
     startCommand: npm start
     healthCheckPath: /api/health
@@ -17,6 +15,8 @@ services:
         value: '26'
       - key: NODE_ENV
         value: production
+      - key: PORT
+        value: '18516'
       - key: MONGO_URI
         sync: false
       - key: JWT_ACCESS_SECRET

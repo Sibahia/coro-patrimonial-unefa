@@ -1,0 +1,48 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "project": {
+    "id": "prj16-coro-patrimonial-ia",
+    "name": "FalconnSync / Coro Patrimonial Inteligente (Coro 360)",
+    "port": 18516,
+    "database": "db_prj16_coro_patrimonial"
+  },
+  "instructions": [
+    "AGENTS.md",
+    "MEMORY.md",
+    ".opencode/instructions.md",
+    "context/system_context.md",
+    "context/business_rules.md",
+    "context/api_contracts.md"
+  ],
+  "agent": {
+    "architect": {
+      "description": "Arquitecto Principal (modo PLAN): valida correspondencia de dominio, contratos API y decisiones en memory/.",
+      "mode": "primary",
+      "prompt": "{file:.opencode/agents/architect.md}",
+      "tools": {
+        "write": false,
+        "edit": false,
+        "bash": false
+      }
+    },
+    "backend-dev": {
+      "description": "Especialista Backend Node 26 ESM + Express 5 + Mongoose 8 + Zod + Socket.IO.",
+      "mode": "subagent",
+      "prompt": "{file:.opencode/agents/backend-dev.md}"
+    },
+    "frontend-dev": {
+      "description": "Especialista Frontend Angular 22 Standalone + Signals + Bootstrap 5.3 + Leaflet.js.",
+      "mode": "subagent",
+      "prompt": "{file:.opencode/agents/frontend-dev.md}"
+    },
+    "qa-devops": {
+      "description": "Ingeniero QA y DevOps: pruebas node --test, seguridad Zod/NoSQL, deploy.sh y PM2.",
+      "mode": "subagent",
+      "prompt": "{file:.opencode/agents/qa-devops.md}"
+    }
+  },
+  "permission": {
+    "edit": "ask",
+    "bash": "ask"
+  }
+}

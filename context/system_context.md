@@ -1,33 +1,27 @@
-# system_context.md
+# system_context.md — FalconnSync / Coro Patrimonial Inteligente (`prj16-coro-patrimonial-ia`)
 
-## Visión general
+## 1. Descripción General
 
-Sistema Full Stack para el **Coro Patrimonial de la UNEFA** (Universidad Nacional Experimental de la Fuerza Armada). Centraliza la gestión y difusión del quehacer coral y de su patrimonio cultural: integrantes, obras de repertorio, presentaciones y archivo histórico.
+**FalconnSync / Coro Patrimonial Inteligente (Coro 360)** es una plataforma tecnológica integral (API REST + Tiempo Real + SPA Web + App Móvil Android + Conector MCP) orientada a la preservación digital, guía turística georreferenciada, promoción cultural y reporte ciudadano de incidencias en el **Centro Histórico de Santa Ana de Coro y su Puerto de La Vela** (Patrimonio Mundial UNESCO desde 1993, Estado Falcón, Venezuela).
 
-## Problema que resuelve
+## 2. Problemática Central que Resuelve
 
-Hoy la información del coro está dispersa en documentos, redes sociales y archivos personales. No existe una fuente única y confiable para:
+1. **Dispersión e inaccesibilidad informativa:** Los datos históricos y arquitectónicos de las casonas coloniales en tapia, adobe y bahareque están fragmentados en archivos físicos.
+2. **Falta de canal de alertas de deterioro:** No existe un mecanismo ciudadano inmediato con GPS y foto para reportar grietas, filtraciones o vandalismo a los gestores culturales (IPC / Alcaldía).
+3. **Desconexión turística y comercial:** Posadas, restaurantes tradicionales, artesanos y recorridos guiados carecen de una vitrina georreferenciada unificada en mapas abiertos.
 
-- Mostrar quiénes conforman el coro y sus voces.
-- Publicar el repertorio con partituras y grabaciones.
-- Convocar y difundir conciertos, ensayos y grabaciones.
-- Conservar y exponer fotografías, documentos, audios y videos históricos.
+## 3. Público Objetivo
 
-## Público objetivo
+| Perfil | Rol en sistema | Necesidad principal |
+|---|---|---|
+| Turistas y visitantes | `citizen` / público | Consultar mapa interactivo, casonas, audioguías, recorridos y comercios |
+| Ciudadanos locales | `citizen` / público | Reportar incidencias estructurales con foto y coordenadas GPS |
+| Guías turísticos | `guide` | Gestionar recorridos, agenda de visitas guiadas e inspecciones |
+| Editores y gestores IPC | `editor` | Catalogar monumentos, POIs, rutas y dar seguimiento a incidencias |
+| Administradores | `admin` | Administrar usuarios, roles, publicación y configuración global |
 
-| Perfil | Necesidad |
-|---|---|
-| Directiva / administradores | Gestionar usuarios, contenido y publicaciones |
-| Editores del coro | Cargar obras, eventos y piezas patrimoniales |
-| Coristas | Consultar repertorio y eventos propios |
-| Visitantes del sitio | Conocer el coro, su historia y su agenda pública |
+## 4. Identidad Visual y Mapas
 
-## Alcance del sistema
-
-- **Backend (`projects/backend`):** API REST + Socket.IO, MongoDB, autenticación JWT con roles.
-- **Frontend (`projects/frontend`):** SPA pública + panel de administración (Angular Standalone + Signals).
-- **Mobile (`projects/mobile`):** aplicación Kotlin para consulta y notificaciones.
-
-## Convención de lenguaje
-
-Los nombres de entidades, campos, colecciones, rutas y eventos son **inglés**. La documentación narrativa se escribe en español.
+- **Tipografía:** Inter / Roboto.
+- **Paleta oficial:** Adobe / Tapia (`#7C2D12` / `#A0522D`), Teja Coriana (`#EA580C`), Azul Colonial (`#1E3A8A`), Terracota Alerta (`#D97706`), Fondo Claro (`#F8FAFC`).
+- **Mapas:** Leaflet.js + OpenStreetMap (libre, sin cuotas de API Key), centrado en `(11.4045, -69.6736)`.
