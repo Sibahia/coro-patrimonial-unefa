@@ -1,69 +1,107 @@
 # business_rules.md
 
-Reglas de negocio y flujos funcionales del Coro Patrimonial UNEFA.
+Reglas de negocio y flujos funcionales de **Coro Patrimonial Inteligente**.
 
-## Entidades
+## 1. Entidades y estados
 
-| Entidad | Descripción | Campos clave |
-|---|---|---|
-| `User` | Cuenta de acceso | `name`, `email`, `passwordHash`, `role` (`admin`\|`editor`\|`viewer`), `isActive` |
-| `RefreshToken` | Sesión renovable y revocable | `tokenHash`, `userId`, `expiresAt`, `revokedAt` |
-| `Member` | Integrante del coro | `firstName`, `lastName`, `voiceType` (`soprano`\|`contralto`\|`tenor`\|`bass`), `role`, `bio`, `photoUrl`, `joinedAt`, `leftAt`, `isActive` |
-| `Work` | Obra del repertorio | `title`, `composer`, `arranger`, `category` (`sacred`\|`secular`\|`popular`\|`patriotic`), `era`, `language`, `lyrics`, `scoreUrl`, `audioUrl`, `durationSeconds`, `tags[]`, `isPublished` |
-| `Event` | Concierto, ensayo, grabación o actividad | `title`, `description`, `startAt`, `endAt`, `venue`, `type` (`concert`\|`rehearsal`\|`recording`\|`activity`), `coverUrl`, `gallery[]`, `workIds[]`, `memberIds[]`, `status` (`draft`\|`published`\|`finished`) |
-| `HeritageItem` | Pieza del archivo patrimonial | `title`, `type` (`photo`\|`document`\|`audio`\|`video`\|`object`), `description`, `year`, `fileUrl`, `thumbnailUrl`, `tags[]`, `credit`, `isPublished`, `isFeatured` |
-| `Asset` | Archivo subido | `originalName`, `url`, `mimeType`, `size`, `ownerId` |
-| `AuditLog` | Trazabilidad de cambios | `actorId`, `action`, `entity`, `entityId`, `changes`, `ip` |
+| Entidad | Descripción | Campos clave | Estado de negocio |
+|---|---|---|---|
+| `User` | Cuenta de acceso | `name`, `email`, `passwordHash`, `role` (`admin`\|`editor`\|`viewer`) | `status` |
+| `RefreshToken` | Sesión renovable y revocable | `tokenHash`, `userId`, `expiresAt`, `revokedAt` | `status` |
+| `Asset` | Archivo subido | `originalName`, `url`, `mimeType`, `size`, `folder`, `ownerId` | `status` |
+| `PointOfInterest` | Lugar de interés | `name`, `slug`, `category`, `location` (GeoJSON), `history`, `visitInfo`, `isFeatured` | `publicationStatus` + `status` |
+| `HeritageHouse` | Casona patrimonial | `name`, `slug`, `code`, `heritageLevel`, `architecturalStyle`, `history`, `ownersHistory` | `publicationStatus` + `status` |
+| `TourRoute` | Recorrido temático | `name`, `slug`, `theme`, `durationMinutes`, `difficulty`, `stops[]` | `publicationStatus` + `status` |
+| `CitizenReport` | Reporte ciudadano | `title`, `description`, `category`, `location`, `reporter`, `priority`, `resolutionNotes` | `reportStatus` + `status` |
+| `GuideConversation` | Sesión de chat del guía | `sessionId`, `language`, `messages[]`, `provider` | `status` |
 
-## Roles
+Regla transversal: **`status` es borrado lógico** (default `true`). Nunca se elimina físicamente contenido patrimonial.
 
-- `admin`: acceso total, incluye usuarios y publicación.
-- `editor`: CRUD de `Member`, `Work`, `Event` y `HeritageItem`; no gestiona usuarios.
-- `viewer`: solo lectura de contenido publicado.
+## 2. Roles
 
-## Flujos funcionales
+| Rol | Permisos |
+|---|---|
+| `admin` | Todo: contenido, reportes, usuarios y publicación |
+| `editor` | CRUD de lugares, casonas, rutas y reportes; no gestiona usuarios |
+| `viewer` | Lectura autenticada; sin mutaciones |
+| Público | Solo contenido `published` y activo; puede crear reportes y usar el guía |
 
-### F1 — Autenticación y roles
-1. El admin crea usuarios (`POST /api/auth/register`) o se ejecuta el seeder inicial.
-2. `POST /api/auth/login` devuelve un access token (JWT corto) y guarda el refresh token en cookie httpOnly.
+## 3. Reglas de visibilidad
+
+1. Un registro es visible públicamente si `status === true` **y**:
+   - `publicationStatus === 'published'` para POI, casonas y rutas.
+   - No aplica para reportes (su lectura pública es acotada).
+2. El panel admin con JWT puede listar borradores y archivados.
+3. Con `includeDeleted=1` (solo admin) se lista la papelera lógica.
+4. Las fichas inactivas no se pueden consultar por slug ni por id en endpoints públicos.
+
+## 4. Flujos funcionales
+
+### F1 · Autenticación
+1. El admin crea usuarios con `POST /api/auth/register` o mediante el seeder.
+2. `POST /api/auth/login` devuelve access token JWT y guarda el refresh token en cookie httpOnly.
 3. `POST /api/auth/refresh` rota el refresh token y emite un nuevo access token.
-4. `POST /api/auth/logout` revoca el refresh token y limpia la cookie.
-5. `GET /api/auth/me` devuelve el usuario autenticado.
+4. `POST /api/auth/logout` revoca el token y limpia la cookie.
+5. `GET /api/auth/me` devuelve el perfil sin `passwordHash`.
 
-### F2 — Alta de integrante
-1. Admin/editor crea un `Member` con `voiceType`, `role`, foto y datos de contacto.
-2. La baja es lógica: `isActive=false` y `leftAt` (no se elimina el registro).
-3. Integrantes inactivos no aparecen en el sitio público.
+### F2 · Publicación de un lugar
+1. Editor crea un `PointOfInterest` en `publicationStatus=draft`.
+2. Completa categoría, descripción, historia, ubicación y etiquetas.
+3. Al pasar a `published` aparece en mapa, listado y guía.
+4. La baja es lógica: `status=false`, `deletedAt` y deja de ser visible.
 
-### F3 — Gestión de repertorio
-1. Editor crea un `Work`, sube partitura (`scoreUrl`) y audio (`audioUrl`).
-2. Admin publica la obra (`isPublished=true`).
-3. Las obras se pueden asociar a eventos mediante `workIds`.
+### F3 · Casona patrimonial
+1. El `code` es único y obligatorio (ej. `CAS-001`).
+2. `heritageLevel` solo admite `national`, `regional` o `local`.
+3. Se publica con ficha histórica y, opcionalmente, historia de propietarios.
+4. El slug se genera automáticamente desde el nombre si no se envía.
 
-### F4 — Creación de eventos
-1. Editor crea un `Event` en `status=draft`.
-2. Asocia `workIds` y `memberIds`, portada y galería.
-3. Admin/editor publica (`status=published`). **Regla:** no se puede publicar sin `startAt` y `venue.name`.
-4. Tras la presentación se marca `status=finished`.
+### F4 · Recorrido
+1. Se compone de paradas (`stops[]`) con `order`, `placeType` (`pointOfInterest`\|`heritageHouse`), `placeId` y `title`.
+2. **Regla dura:** un recorrido con `publicationStatus=published` debe tener **al menos 2 paradas**.
+3. La validación se aplica al crear y al actualizar, incluido el cambio de estado.
+4. El orden de las paradas define el itinerario y el trazado del mapa.
 
-### F5 — Archivo patrimonial
-1. Editor carga un `HeritageItem` con metadatos (`year`, `credit`, `tags[]`).
-2. Admin lo publica y puede marcarlo `isFeatured=true`.
-3. Se expone con filtros `type`, `tag`, `year` y `featured`.
+### F5 · Reporte ciudadano
+1. Cualquier visitante puede crear un reporte con título, descripción y categoría (`damage`, `cleaning`, `lighting`, `insecurity`, `accessibility`, `other`).
+2. Nace en `reportStatus=pending` y `priority=medium`.
+3. Editor/admin cambia a `reviewing`, `resolved` o `rejected` y agrega `resolutionNotes`.
+4. Al resolverse se registra `resolvedAt` y `resolvedBy`.
+5. Los datos personales del reportero no se exponen en listados públicos.
 
-### F6 — Consumo público
-1. Las rutas GET públicas solo devuelven contenido publicado/activo.
-2. El panel admin usa los mismos CRUD con JWT y ve también los borradores.
+### F6 · Guía turístico
+1. `POST /api/guide/chat` recibe `message`, `sessionId?` y `language` (`es`\|`en`).
+2. Busca coincidencias en POI, casonas y rutas publicadas.
+3. Si `GUIDE_LLM_API_KEY` está configurada, consulta al proveedor externo con el contexto; si falla o no existe, responde con el motor local.
+4. Devuelve `reply`, `sources[]`, `provider` y `sessionId`; persiste la conversación.
+5. **Nunca** inventa lugares fuera del catálogo.
 
-### F7 — Notificaciones (Socket.IO)
-1. Al publicar un `Work`, `Event` o `HeritageItem` se emite `content:published`.
-2. Los clientes móviles/web suscritos actualizan su lista.
+### F7 · Recomendaciones
+1. `GET /api/recommendations?interests=&minutes=` interpreta intereses libres y tiempo disponible.
+2. Devuelve lugares, casonas y rutas ordenados por afinidad, con una razón legible.
+3. Si no hay coincidencias, usa destacados publicados.
 
-## Reglas de validación
+### F8 · Tiempo real
+1. Al publicar contenido se emite `content:published` a los clientes conectados.
+2. Al crear un reporte se emite `report:created`; al actualizarlo, `report:updated`.
 
-- `email` único e irrepetible en `User` y `Member`.
-- `Work` publicado exige `title` y `composer`.
-- `Event` publicado exige `startAt` y `venue.name`.
-- Borrado lógico por `deletedAt` en contenido; `User` usa `isActive=false`.
-- Tipos MIME y tamaño máximo validados por carpeta de `uploads` (imágenes, documentos, audios, APKs).
-- Un `RefreshToken` expirado o revocado nunca renueva sesión.
+## 5. Validaciones
+
+- **Zod** valida body, params y query en todos los endpoints.
+- Emails con formato válido y únicos.
+- Contraseñas de mínimo 8 caracteres.
+- Coordenadas GeoJSON `[longitud, latitud]` dentro de rango; si son inválidas se descartan.
+- Imágenes: `jpg`, `jpeg`, `png`, `webp`; tamaño máximo `UPLOAD_MAX_SIZE_MB`.
+- Tags normalizados a minúsculas.
+
+## 6. Errores esperados
+
+| Código | HTTP | Cuándo |
+|---|---|---|
+| `VALIDATION_ERROR` | 400 | Datos inválidos o regla de negocio incumplida |
+| `UNAUTHORIZED` | 401 | Token ausente, inválido o expirado |
+| `FORBIDDEN` | 403 | Rol insuficiente |
+| `NOT_FOUND` | 404 | Recurso inexistente o inactivo |
+| `CONFLICT` | 409 | Email, código o slug duplicado |
+| `RATE_LIMITED` | 429 | Demasiadas solicitudes |
+| `SERVER_ERROR` | 500 | Fallo interno con mensaje legible |

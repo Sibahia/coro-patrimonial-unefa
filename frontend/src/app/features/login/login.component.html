@@ -1,0 +1,92 @@
+<section class="login-page">
+  <div class="container login-grid">
+    <div class="login-visual">
+      <a class="brand brand-light" routerLink="/">
+        <span class="brand-mark" aria-hidden="true">
+          <span class="brand-arch"></span>
+          <span class="brand-initial">C</span>
+        </span>
+        <span class="brand-text">
+          <strong>Coro Patrimonial</strong>
+          <small>Guía inteligente · Falcón</small>
+        </span>
+      </a>
+
+      <div class="login-quote">
+        <p class="eyebrow eyebrow-light">Área institucional</p>
+        <h1 class="display-sm light">Gestionar la memoria también es cuidarla.</h1>
+        <p>
+          El panel permite publicar fichas, ordenar recorridos y dar seguimiento a los reportes
+          ciudadanos sobre el Centro Histórico de Coro.
+        </p>
+      </div>
+
+      <div class="login-foot">
+        <i class="bi bi-shield-lock"></i>
+        Acceso con JWT, refresh token y roles diferenciados.
+      </div>
+    </div>
+
+    <div class="login-form-wrap">
+      <div class="login-form-card">
+        <p class="eyebrow">Bienvenido de vuelta</p>
+        <h2>Inicia sesión</h2>
+        <p class="muted-small">Usa tu cuenta institucional para administrar el catálogo.</p>
+
+        <form (submit)="submit($event)" class="form-stack">
+          <label class="field">
+            <span>Correo electrónico</span>
+            <input
+              type="email"
+              name="email"
+              autocomplete="username"
+              placeholder="tu@correo.com"
+              [ngModel]="email()"
+              (ngModelChange)="email.set($event)"
+              required
+            />
+          </label>
+
+          <label class="field">
+            <span>Contraseña</span>
+            <div class="password-field">
+              <input
+                [type]="showPassword() ? 'text' : 'password'"
+                name="password"
+                autocomplete="current-password"
+                placeholder="Tu contraseña"
+                [ngModel]="password()"
+                (ngModelChange)="password.set($event)"
+                required
+              />
+              <button type="button" class="icon-button" (click)="showPassword.set(!showPassword())" [attr.aria-label]="showPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'">
+                <i class="bi" [class.bi-eye]="!showPassword()" [class.bi-eye-slash]="showPassword()"></i>
+              </button>
+            </div>
+          </label>
+
+          @if (error()) {
+            <div class="form-error"><i class="bi bi-exclamation-circle"></i> {{ error() }}</div>
+          }
+
+          <button type="submit" class="btn btn-primary btn-block" [disabled]="loading()">
+            <i class="bi bi-box-arrow-in-right"></i>
+            {{ loading() ? 'Ingresando…' : 'Ingresar' }}
+          </button>
+        </form>
+
+        <div class="demo-box">
+          <p><i class="bi bi-info-circle"></i> Cuentas de demostración del entorno académico</p>
+          <div class="demo-buttons">
+            <button type="button" (click)="useDemo('admin')">Admin</button>
+            <button type="button" (click)="useDemo('editor')">Editor</button>
+            <button type="button" (click)="useDemo('viewer')">Visitante</button>
+          </div>
+          <small>Contraseña: Prj16Coro2026!</small>
+        </div>
+
+        <a routerLink="/" class="back-link"><i class="bi bi-arrow-left"></i> Volver al sitio público</a>
+      </div>
+    </div>
+  </div>
+</section>

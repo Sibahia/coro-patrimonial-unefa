@@ -1,0 +1,18 @@
+meta {
+  name: Listar recorridos publicados
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/tour-routes?publicationStatus=published&limit=10
+  body: none
+  auth: none
+}
+
+tests {
+  test("HTTP 200 y listado", function() {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().data).to.have.property("items");
+  });
+}

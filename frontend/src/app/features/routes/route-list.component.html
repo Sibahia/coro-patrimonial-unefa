@@ -1,0 +1,80 @@
+<section class="page-hero route-hero">
+  <div class="container">
+    <p class="eyebrow">Caminar con sentido</p>
+    <div class="page-hero-row">
+      <div>
+        <h1 class="display-sm">Recorridos sugeridos</h1>
+        <p class="lead">
+          Rutas curadas por el equipo patrimonial, con paradas ordenadas, tiempos estimados y
+          una historia que se arma mientras caminas.
+        </p>
+      </div>
+      <div class="map-counter">
+        <strong>{{ total() }}</strong>
+        <span>rutas publicadas</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="category-scroll">
+      <button type="button" class="chip" [class.is-active]="theme() === 'all'" (click)="setTheme('all')">
+        Todos los temas
+      </button>
+      @for (item of themes; track item.value) {
+        <button
+          type="button"
+          class="chip"
+          [class.is-active]="theme() === item.value"
+          (click)="setTheme(item.value)"
+        >
+          <i class="bi bi-signpost-split"></i> {{ item.label }}
+        </button>
+      }
+    </div>
+
+    @if (loading()) {
+      <div class="card-grid">
+        @for (item of [1, 2, 3]; track item) {
+          <div class="skeleton card-skeleton"></div>
+        }
+      </div>
+    } @else if (routes().length) {
+      <div class="card-grid">
+        @for (item of routes(); track item._id) {
+          <app-catalog-card
+            kind="route"
+            [title]="item.name"
+            [kicker]="themeLabel(item.theme)"
+            [description]="item.description || ''"
+            [image]="item.images?.[0]"
+            [url]="'/recorridos/' + (item.slug ?? item._id)"
+            [meta]="meta(item)"
+            [badge]="item.isFeatured ? 'Recomendado' : ''"
+            icon="bi-signpost-split-fill"
+          />
+        }
+      </div>
+    } @else {
+      <div class="empty-state">
+        <i class="bi bi-signpost-split"></i>
+        <h2>No hay recorridos con ese tema</h2>
+        <p>Explora todos los recorridos disponibles o prueba otro filtro.</p>
+        <button type="button" class="btn btn-outline" (click)="setTheme('all')">Ver todos</button>
+      </div>
+    }
+
+    <div class="route-ai-banner">
+      <div>
+        <i class="bi bi-stars"></i>
+        <div>
+          <strong>¿No sabes cuál elegir?</strong>
+          <p>Cuéntale al guía cuánto tiempo tienes y qué te interesa.</p>
+        </div>
+      </div>
+      <a routerLink="/guia" class="btn btn-primary btn-sm">Pedir recomendación</a>
+    </div>
+  </div>
+</section>

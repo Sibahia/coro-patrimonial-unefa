@@ -85,3 +85,43 @@ Historial de decisiones de diseño del proyecto Coro Patrimonial UNEFA.
 **Motivo:** El usuario eligió Render y la opción gratuita de Atlas; un private service con MongoDB en Render implicaría un cargo mensual, y un Mongo local con túnel sería frágil.
 
 **Consecuencia:** `initialDeployHook` no existe en `servicePOST` y los *one-off jobs* de Render requieren plan de pago, así que el seed se ejecuta localmente con Node 26 contra la misma URI de Atlas (script idempotente). `render.yaml` se conserva como referencia para recrear el servicio desde el dashboard.
+
+## AD-013 - Reorientación a patrimonio e IA (2026-12-12)
+
+**Decisión:** abandonar el dominio coral y adoptar **Coro Patrimonial Inteligente**: lugares de interés, casonas patrimoniales, recorridos, reportes ciudadanos y guía turístico con IA. Se eliminan los módulos `members`, `works`, `events`, `heritage` y `monuments`.
+
+**Motivo:** la revisión académica define el proyecto prj16 como plataforma de interpretación patrimonial con mapa y guía autónomo.
+
+**Consecuencia:** ocho modelos (`User`, `RefreshToken`, `Asset`, `PointOfInterest`, `HeritageHouse`, `TourRoute`, `CitizenReport`, `GuideConversation`), rutas `/api/points-of-interest`, `/api/heritage-houses`, `/api/tour-routes`, `/api/reports`, `/api/guide` y `/api/recommendations`.
+
+## AD-014 - Estructura raíz sin `projects/` (2026-12-12)
+
+**Decisión:** mover `projects/backend`, `projects/frontend` y `projects/mobile` a la raíz (`backend/`, `frontend/`, `mobile/`). El ZIP de entrega se llama `prj16-coro-patrimonial-ia/` y contiene `backend/` en su primer nivel.
+
+**Motivo:** corrección explícita de la revisión: la entrega no debe incluir la carpeta `projects/`.
+
+**Consecuencia:** `render.yaml` usa `rootDir: backend`; el workflow de CI trabaja en `backend/`; el script `scripts/package.mjs` valida que no exista `projects/`.
+
+## AD-015 - Zod en lugar de express-validator (2026-12-12)
+
+**Decisión:** validar body, params y query con Zod (`validators/`, `middlewares/validate.js`) y retirar `express-validator`.
+
+**Motivo:** una sola librería, esquemas componibles y mensajes por campo.
+
+**Consecuencia:** los errores de validación devuelven `VALIDATION_ERROR` con `details`; los validadores comparten `api/shared/schemas.js` y `validators/common.js`.
+
+## AD-016 - Guía con LLM opcional y fuente de verdad en MongoDB (2026-12-12)
+
+**Decisión:** el guía responde siempre desde MongoDB. El proveedor externo (`GUIDE_LLM_API_KEY`, `GUIDE_LLM_BASE_URL`, `GUIDE_MODEL`) solo redacta con el contexto entregado; si falla, se usa el motor local.
+
+**Motivo:** garantizar funcionamiento en la evaluación sin claves y evitar alucinaciones de lugares inexistentes.
+
+**Consecuencia:** cada respuesta incluye `sources[]`; las conversaciones se persisten en `GuideConversation`.
+
+## AD-017 - SPA compilada dentro de `backend/public` (2026-12-12)
+
+**Decisión:** `frontend/angular.json` emite el build a `../backend/public` con `browser: ""`.
+
+**Motivo:** un único servicio Express sirve API, sockets, uploads y SPA con fallback.
+
+**Consecuencia:** el despliegue no requiere un servidor estático separado; el paquete incluye el build listo.

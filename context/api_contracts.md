@@ -1,57 +1,143 @@
 # api_contracts.md
 
-Contrato de la API REST y eventos Socket.IO. Base URL: `/api`. Todas las respuestas usan el envelope `{ ok, data }` o `{ ok: false, error: { code, message, details? } }`.
+Contrato de la API REST y eventos Socket.IO de **Coro Patrimonial Inteligente**.
 
-## Convenciones
+- **Base URL local:** `http://localhost:18516/api`
+- **Envelope de éxito:** `{ "ok": true, "data": ... }`
+- **Envelope de error:** `{ "ok": false, "error": { "code", "message", "details?" } }`
+- **Autenticación:** `Authorization: Bearer <accessToken>` + cookie httpOnly `refreshToken`.
+- **Paginación:** `?page=1&limit=20` → `{ items, total, page, limit, pages }`.
+- **Búsqueda/filtros:** `?search=&publicationStatus=&category=&theme=&reportStatus=&includeDeleted=1`.
 
-- Autenticación: `Authorization: Bearer <accessToken>` + cookie httpOnly `refreshToken`.
-- Paginación: `?page=1&limit=20` → `{ items, total, page, limit, pages }`.
-- Búsqueda y filtros: `?search=&tag=&type=&year=&featured=true`.
-- Roles requeridos se indican entre paréntesis; `public` no requiere token.
-
-## Resumen de endpoints
+## 1. Salud
 
 | Método | Ruta | Descripción | Rol |
 |---|---|---|---|
-| GET | `/api/health` | Estado del servicio | public |
+| GET | `/api/health` | Estado del servicio, uptime y base de datos | público |
+
+## 2. Autenticación
+
+| Método | Ruta | Descripción | Rol |
+|---|---|---|---|
 | POST | `/api/auth/register` | Crear usuario | admin |
-| POST | `/api/auth/login` | Iniciar sesión | public |
+| POST | `/api/auth/login` | Iniciar sesión | público |
 | POST | `/api/auth/refresh` | Rotar refresh token | cookie |
-| POST | `/api/auth/logout` | Cerrar sesión | viewer+ |
-| GET | `/api/auth/me` | Usuario actual | viewer+ |
-| GET/POST | `/api/users` | Listar / crear usuarios | admin |
-| GET/PUT/DELETE | `/api/users/:id` | Detalle / editar / desactivar | admin |
-| GET/POST | `/api/members` | Listar / crear integrantes | public GET, editor+ POST |
-| GET/PUT/DELETE | `/api/members/:id` | Detalle / editar / dar de baja | public GET, editor+ |
-| GET/POST | `/api/works` | Listar / crear obras | public GET, editor+ POST |
-| GET/PUT/DELETE | `/api/works/:id` | Detalle / editar / retirar | public GET, editor+ |
-| GET/POST | `/api/events` | Listar / crear eventos | public GET, editor+ POST |
-| GET/PUT/DELETE | `/api/events/:id` | Detalle / editar / retirar | public GET, editor+ |
-| GET/POST | `/api/heritage` | Listar / crear piezas | public GET, editor+ POST |
-| GET/PUT/DELETE | `/api/heritage/:id` | Detalle / editar / retirar | public GET, editor+ |
-| GET/POST | `/api/monuments` | Listar / crear monumentos | public GET, editor+ POST |
-| GET/PUT/DELETE | `/api/monuments/:id` | Detalle / editar / retirar | public GET, editor+ |
-| POST | `/api/uploads` | Subir archivo (`multipart/form-data`, campo `file`, `folder`) | editor+ |
-| GET | `/uploads/:folder/:file` | Entregar archivo estático | public |
+| POST | `/api/auth/logout` | Cerrar sesión | autenticado |
+| GET | `/api/auth/me` | Usuario actual | autenticado |
 
-### Subida de imágenes en monumentos
+Body de login: `{ "email": "...", "password": "..." }` → `{ user, accessToken }`.
 
-`POST /api/monuments` y `PUT /api/monuments/:id` aceptan `multipart/form-data` con el campo de archivos `images` (uno o varios). Las extensiones permitidas son `jpg`, `jpeg`, `png` y `webp`; los archivos se guardan en `/uploads/images/` con nombre `<timestamp>-<random>.<ext>` y sus URLs se añaden a `images`. En `PUT` las imágenes nuevas se agregan a las existentes.
+## 3. Usuarios
 
-## Eventos Socket.IO
+| Método | Ruta | Descripción | Rol |
+|---|---|---|---|
+| GET | `/api/users` | Listar usuarios | admin |
+| POST | `/api/users` | Crear usuario | admin |
+| GET | `/api/users/:id` | Detalle | admin |
+| PUT | `/api/users/:id` | Editar rol, nombre, `status` (reactivar) | admin |
+| DELETE | `/api/users/:id` | Baja lógica | admin |
+
+## 4. Puntos de interés
+
+| Método | Ruta | Descripción | Rol |
+|---|---|---|---|
+| GET | `/api/points-of-interest` | Listado con filtros y paginación | público |
+| GET | `/api/points-of-interest/:idOrSlug` | Detalle | público |
+| POST | `/api/points-of-interest` | Crear (JSON o multipart `images`) | editor+ |
+| PUT | `/api/points-of-interest/:id` | Editar | editor+ |
+| DELETE | `/api/points-of-interest/:id` | Baja lógica | editor+ |
+| POST | `/api/points-of-interest/:id/restore` | Restaurar | admin |
+
+Categorías: `plaza`, `iglesia`, `museo`, `monumento`, `teatro`, `mercado`, `otro`.
+
+## 5. Casonas patrimoniales
+
+| Método | Ruta | Descripción | Rol |
+|---|---|---|---|
+| GET | `/api/heritage-houses` | Listado | público |
+| GET | `/api/heritage-houses/:idOrSlug` | Detalle | público |
+| POST | `/api/heritage-houses` | Crear (JSON o multipart `images`) | editor+ |
+| PUT | `/api/heritage-houses/:id` | Editar | editor+ |
+| DELETE | `/api/heritage-houses/:id` | Baja lógica | editor+ |
+| POST | `/api/heritage-houses/:id/restore` | Restaurar | admin |
+
+`heritageLevel`: `national`, `regional`, `local`.
+
+## 6. Recorridos
+
+| Método | Ruta | Descripción | Rol |
+|---|---|---|---|
+| GET | `/api/tour-routes` | Listado | público |
+| GET | `/api/tour-routes/:idOrSlug` | Detalle con paradas | público |
+| POST | `/api/tour-routes` | Crear | editor+ |
+| PUT | `/api/tour-routes/:id` | Editar (valida mínimo de paradas al publicar) | editor+ |
+| DELETE | `/api/tour-routes/:id` | Baja lógica | editor+ |
+| POST | `/api/tour-routes/:id/restore` | Restaurar | admin |
+
+`theme`: `casonas`, `religioso`, `republicano`, `general`.
+`difficulty`: `easy`, `moderate`, `demanding`.
+
+## 7. Reportes ciudadanos
+
+| Método | Ruta | Descripción | Rol |
+|---|---|---|---|
+| GET | `/api/reports` | Listado con filtros; proyección pública sin datos del reportero | público |
+| POST | `/api/reports` | Crear reporte | público |
+| GET | `/api/reports/:id` | Detalle; proyección pública sin datos del reportero | público |
+| PUT | `/api/reports/:id` | Cambiar `reportStatus`, prioridad y notas | editor+ |
+| DELETE | `/api/reports/:id` | Baja lógica | editor+ |
+| POST | `/api/reports/:id/restore` | Restaurar | admin |
+
+`reportStatus`: `pending`, `reviewing`, `resolved`, `rejected`.
+`priority`: `low`, `medium`, `high`.
+
+La proyección pública excluye `reporter`, `reporterId`, `resolvedBy` y `createdBy`; el equipo gestor autenticado recibe el documento completo.
+
+## 8. Guía turístico
+
+| Método | Ruta | Descripción | Rol |
+|---|---|---|---|
+| POST | `/api/guide/chat` | Enviar mensaje | público (opcional auth) |
+| GET | `/api/guide/sessions` | Sesiones del usuario | autenticado |
+| GET | `/api/guide/sessions/:sessionId` | Historial | público con id |
+| DELETE | `/api/guide/sessions/:sessionId` | Baja lógica | autenticado |
+
+Body: `{ "message": "...", "sessionId": "opcional", "language": "es" }`.
+Respuesta: `{ sessionId, reply, sources: [{ entity, id, title, url }], provider, messageCount }`.
+
+## 9. Recomendaciones
+
+| Método | Ruta | Descripción | Rol |
+|---|---|---|---|
+| GET | `/api/recommendations?interests=historia&minutes=90` | Sugerencias automáticas | público |
+
+Respuesta: `{ criteria, points, houses, routes, summary }`.
+
+## 10. Subidas
+
+| Método | Ruta | Descripción | Rol |
+|---|---|---|---|
+| POST | `/api/uploads` | `multipart/form-data`, campo `file`, `folder` | editor+ |
+| GET | `/uploads/:folder/:file` | Archivo estático | público |
+
+Extensiones: `jpg`, `jpeg`, `png`, `webp`, `pdf`. Tamaño máximo configurable.
+
+## 11. Eventos Socket.IO
 
 | Evento | Payload | Descripción |
 |---|---|---|
-| `content:published` | `{ entity: 'Work'\|'Event'\|'HeritageItem', id, title }` | Se emite al publicar contenido |
+| `content:published` | `{ entity, id, title }` | Contenido publicado |
+| `report:created` | `{ id, title, category, priority }` | Nuevo reporte ciudadano |
+| `report:updated` | `{ id, title, reportStatus, priority }` | Cambio de seguimiento |
 
-## Códigos de error
+## 12. Códigos de error
 
 | Código | HTTP | Significado |
 |---|---|---|
-| `VALIDATION_ERROR` | 400 | Datos inválidos |
-| `UNAUTHORIZED` | 401 | Token ausente/inválido/expirado |
+| `VALIDATION_ERROR` | 400 | Datos inválidos o regla de negocio |
+| `UNAUTHORIZED` | 401 | Token ausente, inválido o expirado |
 | `FORBIDDEN` | 403 | Rol insuficiente |
 | `NOT_FOUND` | 404 | Recurso o endpoint inexistente |
-| `CONFLICT` | 409 | Valor duplicado (email) |
+| `CONFLICT` | 409 | Valor duplicado (email, código, slug) |
 | `RATE_LIMITED` | 429 | Demasiadas peticiones |
-| `SERVER_ERROR` | 500 | Error interno (mensaje legible) |
+| `SERVER_ERROR` | 500 | Error interno con mensaje legible |

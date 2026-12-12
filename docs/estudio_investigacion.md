@@ -1,66 +1,65 @@
 # Estudio e investigación
 
-Versión: 1.0 · Fecha: 2026-11-25 · Proyecto: Coro Patrimonial UNEFA
+**Proyecto:** prj16 · Coro Patrimonial Inteligente
+**Versión:** 2.0 · **Fecha:** 2026-12-12
 
-## 1. Introducción
+## 1. Contexto patrimonial
 
-Este estudio presenta el análisis previo que justifica la solución propuesta. Se basa en revisión documental del repositorio, observación de las necesidades descritas por la directiva del coro y análisis de alternativas tecnológicas. No se reportan encuestas con datos cuantitativos porque todavía no se ha aplicado un instrumento formal; al final se propone el protocolo para hacerlo.
+El Centro Histórico de Coro, en el estado Falcón (Venezuela), fue declarado Patrimonio Mundial por la UNESCO en 1993. Su valor excepcional radica en la síntesis de técnicas constructivas españolas, mudéjares y neerlandesas, expresada en muros de tapia, techos de madera, patios interiores y fachadas continuas de colores cálidos.
 
-## 2. Metodología
+El conjunto conserva iglesias, plazas, casas de gobierno y casonas republicanas. La Unesco destaca la autenticidad de su trama urbana y la continuidad de uso de muchos inmuebles.
 
-1. **Revisión documental:** `context/system_context.md`, `context/business_rules.md` y `context/api_contracts.md`.
-2. **Análisis de brechas:** comparación entre la situación descrita y los requerimientos de la rúbrica.
-3. **Análisis de alternativas:** evaluación de stack y de herramientas de prueba/documentación de API.
-4. **Factibilidad técnica:** verificación de dependencias, versión de Node y ejecución de la suite.
-5. **Validación:** 27 pruebas automatizadas y cobertura de 91,17 % de líneas.
+## 2. Problema de investigación
 
-## 3. Situación actual
+La difusión del patrimonio depende de guías presenciales, folletos y publicaciones dispersas. Esto limita:
 
-- La información del coro se encuentra dispersa en documentos, redes sociales y archivos personales.
-- No hay una fuente única para integrantes, repertorio, eventos y archivo histórico.
-- El acceso público y el administrativo no están diferenciados.
-- No existe trazabilidad de cambios ni control de publicación.
+- El acceso a interpretación de calidad fuera del horario de atención.
+- La comprensión del valor de cada inmueble.
+- La participación ciudadana en su cuidado.
+- La reutilización del conocimiento en productos digitales.
 
-## 4. Alternativas consideradas
+## 3. Pregunta
 
-| Alternativa | Ventajas | Limitaciones | Decisión |
-|---|---|---|---|
-| Sitio estático + formularios | Bajo costo y despliegue simple | Sin roles, sin CRUD, sin archivo histórico gestionable | Descartada |
-| CMS genérico (WordPress) | Rápido de instalar | Dependencia de plugins, modelo de datos rígido para patrimonio | Descartada |
-| Backend propio Node/Express + MongoDB | Modelo flexible, control de roles, eventos en tiempo real y pruebas automatizadas | Requiere servidor y mantenimiento | **Seleccionada** |
-| Postman como documentación de API | Estándar del rubro, ejecución colaborativa y exportable | Requiere cuenta para enlace público | **Referencia principal** |
-| Bruno como complemento | Colecciones versionables en Git, ideal para pruebas locales | No sustituye la evidencia Postman exigida | **Apoyo local únicamente** |
+¿Cómo estructurar el conocimiento patrimonial de Coro para que pueda ser consultado, recorrido y ampliado mediante una plataforma web con un guía turístico autónomo?
 
-## 5. Hallazgos del análisis técnico
+## 4. Enfoque
 
-1. El repositorio ya contenía ocho módulos de API y 14 pruebas antes de esta entrega; la brecha estaba en la documentación entregable y en la cobertura de módulos.
-2. El entorno local tenía Node 24.12.0 mientras el proyecto exige Node 26; se instaló Node 26.13.1 con fnm y se fijó CI con esa versión.
-3. El manejo de errores devolvía `500` ante JSON malformado; se ajustó a `400 VALIDATION_ERROR`.
-4. Los filtros públicos se aplicaban antes que los parámetros de consulta, permitiendo eludir la visibilidad con `?isActive=false`; se corrigió.
-5. El detalle de contenido exponía borradores a visitantes; se corrigió aplicando los filtros públicos también en `getById`.
-6. La cobertura inicial estaba concentrada en autenticación y monumentos; se amplió a todos los módulos.
+1. **Modelar** el conocimiento en entidades verificables: lugar, casona, recorrido, reporte.
+2. **Separar** el estado editorial (borrador/publicado) del estado operativo (activo/eliminado).
+3. **Interpretar** cada ficha con historia, estilo, valor patrimonial y datos de visita.
+4. **Guiar** con un motor que recupera contexto de MongoDB antes de responder.
+5. **Cuidar** con un canal ciudadano con seguimiento institucional.
 
-## 6. Factibilidad
+## 5. Estado del arte
 
-| Dimensión | Evaluación |
+| Solución típica | Limitación |
 |---|---|
-| Técnica | Factible: stack disponible, dependencias instaladas y pruebas en verde |
-| Operativa | Factible: seeder idempotente y configuración por `.env` |
-| Económica | Baja: servicios de despliegue gratuitos o de bajo costo; MongoDB Atlas con capa gratuita |
-| Legal / institucional | Requiere autorización para publicar material del coro y definir licencias de imágenes y grabaciones |
-| Riesgo principal | Ausencia de URL pública del backend y disponibilidad de cuenta para publicar la colección Postman |
+| Folletos y señalética | Estáticos, sin actualización ni búsqueda |
+| Redes sociales | Información efímera y no estructurada |
+| Guías presenciales | Costo y disponibilidad limitada |
+| Chatbots genéricos | Alucinaciones y falta de fuentes locales |
+| Apps de turismo | Datos genéricos, poca profundidad patrimonial |
 
-## 7. Recomendaciones
+La propuesta combina catálogo estructurado, mapa y guía con recuperación de contexto, evitando respuestas fuera del corpus.
 
-1. Publicar la colección Postman en un workspace accesible y adjuntar el enlace en la matriz de evidencias.
-2. Desplegar el backend y verificar `/api/health` con el entorno `Deployed` de Postman.
-3. Aplicar una encuesta a coristas y visitantes (10–15 preguntas) para validar prioridades de repertorio y eventos.
-4. Definir licencias de uso de fotografías, partituras y grabaciones antes de publicar contenido real.
-5. Mantener la colección Bruno solo como herramienta local, sin presentarla como sustituto de Postman.
+## 6. Fuentes de referencia
 
-## 8. Fuentes
+- UNESCO, *Coro and its Port* (1993).
+- Instituto del Patrimonio Cultural de Venezuela, inventarios de inmuebles.
+- Ordenanzas municipales de protección del centro histórico.
+- Bibliografía sobre arquitectura colonial y republicana venezolana.
 
-- `context/system_context.md`, `context/business_rules.md`, `context/api_contracts.md`.
-- `memory/architecture_decisions.md`, `memory/error_solutions.md`.
-- `docs/requerimientos_casos_de_uso.md`, `docs/arquitectura_modelo_datos.md`, `docs/planificacion_riesgos.md`.
-- Documentación oficial de Node.js, Express, Mongoose, JWT, Postman y Bruno (referencias de herramientas, no datos de campo).
+> Las fichas del sistema son demostrativas y deben validarse con el IPC antes de su uso oficial.
+
+## 7. Aporte
+
+- Un modelo de datos reutilizable para otros centros históricos.
+- Un guía que responde solo con información verificada del catálogo.
+- Un flujo de reportes ciudadanos con trazabilidad.
+- Una arquitectura reproducible con pruebas y despliegue documentado.
+
+## 8. Limitaciones
+
+- El corpus inicial es acotado y requiere curaduría institucional.
+- El proveedor LLM es opcional y no sustituye la validación humana.
+- La app móvil queda como línea futura de consulta y notificaciones.

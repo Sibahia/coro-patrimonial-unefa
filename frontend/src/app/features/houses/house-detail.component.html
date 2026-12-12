@@ -1,0 +1,130 @@
+@if (loading()) {
+  <section class="section">
+    <div class="container">
+      <div class="skeleton detail-skeleton"></div>
+    </div>
+  </section>
+} @else if (notFound()) {
+  <section class="section">
+    <div class="container narrow center">
+      <p class="eyebrow">Ficha no disponible</p>
+      <h1 class="display-sm">Esta casona no está publicada</h1>
+      <p class="lead">Puede que esté en revisión o que ya no forme parte del catálogo.</p>
+      <a routerLink="/casonas" class="btn btn-primary">Volver a las casonas</a>
+    </div>
+  </section>
+} @else if (item(); as house) {
+  <section class="detail-hero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Ruta de navegación">
+        <a routerLink="/">Inicio</a>
+        <i class="bi bi-chevron-right"></i>
+        <a routerLink="/casonas">Casonas</a>
+        <i class="bi bi-chevron-right"></i>
+        <span>{{ house.name }}</span>
+      </nav>
+
+      <div class="detail-grid">
+        <div class="detail-media">
+          @if (house.facadeImageUrl || house.images?.[0]) {
+            <img [src]="house.facadeImageUrl || house.images?.[0]" [alt]="house.name" />
+          } @else {
+            <div class="detail-placeholder house-placeholder">
+              <i class="bi bi-house-heart-fill"></i>
+              <span>{{ house.code }}</span>
+            </div>
+          }
+        </div>
+
+        <div class="detail-copy">
+          <p class="eyebrow">{{ house.code }} · {{ heritageLevelLabel(house.heritageLevel) }}</p>
+          <h1 class="display-sm">{{ house.name }}</h1>
+          <p class="lead">{{ house.shortDescription || house.history }}</p>
+
+          <div class="fact-grid">
+            <div class="fact">
+              <i class="bi bi-calendar3"></i>
+              <span>Construcción</span>
+              <strong>{{ house.constructionPeriod || 'Época colonial' }}</strong>
+            </div>
+            <div class="fact">
+              <i class="bi bi-bricks"></i>
+              <span>Estilo</span>
+              <strong>{{ house.architecturalStyle || 'Colonial' }}</strong>
+            </div>
+            <div class="fact">
+              <i class="bi bi-geo-alt"></i>
+              <span>Dirección</span>
+              <strong>{{ house.address || house.location?.address || 'Centro Histórico' }}</strong>
+            </div>
+          </div>
+
+          <div class="detail-actions">
+            <a class="btn btn-primary" [href]="mapsLink(house.location?.coordinates)" target="_blank" rel="noopener">
+              <i class="bi bi-geo-alt"></i> Cómo llegar
+            </a>
+            <a routerLink="/guia" class="btn btn-outline">
+              <i class="bi bi-stars"></i> Preguntar al guía
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section detail-body">
+    <div class="container detail-columns">
+      <div class="prose">
+        @if (house.history) {
+          <h2>Historia de la casona</h2>
+          <p>{{ house.history }}</p>
+        }
+        @if (house.ownersHistory) {
+          <h2>Familias y propietarios</h2>
+          <p>{{ house.ownersHistory }}</p>
+        }
+        @if (house.visitInfo?.schedule) {
+          <h2>Visita</h2>
+          <ul class="check-list">
+            <li><i class="bi bi-clock"></i> {{ house.visitInfo?.schedule }}</li>
+            <li><i class="bi bi-ticket-perforated"></i> {{ house.visitInfo?.ticketPrice || 'Entrada gratuita' }}</li>
+            <li><i class="bi bi-universal-access"></i> {{ house.visitInfo?.accessibility || 'Consultar en sitio' }}</li>
+          </ul>
+        }
+        @if (house.tags?.length) {
+          <div class="tag-row">
+            @for (tag of house.tags; track tag) {
+              <span class="tag">#{{ tag }}</span>
+            }
+          </div>
+        }
+      </div>
+
+      <aside class="detail-aside">
+        <div class="aside-card">
+          <h3><i class="bi bi-signpost-split"></i> Recorridos que la incluyen</h3>
+          @if (relatedRoutes().length) {
+            @for (route of relatedRoutes(); track route._id) {
+              <a class="aside-route" [routerLink]="'/recorridos/' + (route.slug ?? route._id)">
+                <div>
+                  <strong>{{ route.name }}</strong>
+                  <small>{{ themeLabel(route.theme) }} · {{ formatMinutes(route.durationMinutes) }}</small>
+                </div>
+                <i class="bi bi-arrow-right"></i>
+              </a>
+            }
+          } @else {
+            <p class="muted-small">Aún no forma parte de un recorrido publicado.</p>
+          }
+        </div>
+
+        @if (house.location?.coordinates) {
+          <div class="aside-map">
+            <app-map-view [markers]="markers(house)" height="240px" [zoom]="17" [interactive]="false" />
+            <p class="muted-small"><i class="bi bi-pin-map"></i> {{ house.address || 'Centro Histórico de Coro' }}</p>
+          </div>
+        }
+      </aside>
+    </div>
+  </section>
+}

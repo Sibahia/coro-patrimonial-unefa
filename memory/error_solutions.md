@@ -131,3 +131,43 @@ Registro de errores, soluciones y parches aplicados.
 **Solución:** Rotar la contraseña (nuevo hash en los tres usuarios y variable `SEED_PASSWORD` actualizada en Render), dejar `adminPassword` vacío en los archivos versionados y pasar el valor con `--env-var` en la ejecución de Newman.
 
 **Verificación:** Newman vuelve a pasar 26 requests y 27 assertions sin fallos usando la credencial rotada; ningún secreto queda en los entornos versionados.
+
+## ES-014 - GeoJSON vacío rompía los índices `2dsphere` (2026-12-12)
+
+**Síntoma:** al crear un lugar sin coordenadas, MongoDB lanzaba `Can't extract geo keys` y el alta fallaba.
+
+**Causa:** el esquema guardaba `location: { type: 'Point', coordinates: [] }` por defecto; un Point sin dos coordenadas es inválido para `2dsphere`.
+
+**Solución:** hooks `pre('validate')` en POI, casonas y reportes que eliminan `location` cuando `coordinates` no tiene exactamente dos valores.
+
+**Verificación:** `tests/models.test.js` y `tests/api.test.js` crean registros sin ubicación sin errores.
+
+## ES-015 - El panel admin no podía consultar por slug (2026-12-12)
+
+**Síntoma:** los enlaces públicos usaban `slug`, pero el CRUD buscaba solo por `_id` y devolvía 404.
+
+**Causa:** el parámetro se validaba como ObjectId en todos los casos.
+
+**Solución:** `lookupParamsSchema` acepta ObjectId o slug; `helpers/crud.js` resuelve `getById` por `_id` o `slug`. Las mutaciones siguen exigiendo ObjectId con `idParamsSchema`.
+
+**Verificación:** pruebas de detalle público por slug y por id.
+
+## ES-016 - Errores de TypeScript al compilar el frontend (2026-12-12)
+
+**Síntoma:** `ng build` fallaba con propiedades inexistentes (`description` en `HeritageHouse`, `location` en `TourRoute`), `User._id` y tipos de `priority`.
+
+**Causa:** uniones de tipos demasiado estrictas en el editor admin y modelos frontend desalineados (`User.id` vs `User._id`).
+
+**Solución:** interfaz `Row` normalizada en `admin-content`, guardas por entidad (`rowDescription`), `User.id` como identificador, signal de prioridad tipada y respuesta `GuideReply` unificada.
+
+**Verificación:** `npm run build` finaliza sin errores y genera `backend/public/index.html`.
+
+## ES-017 - El build quedaba en `frontend/dist` y Express servía una SPA vacía (2026-12-12)
+
+**Síntoma:** tras compilar, `http://localhost:18516` mostraba 404 o una página antigua.
+
+**Causa:** la salida por defecto de Angular era `frontend/dist/frontend/browser`, mientras Express sirve `backend/public`.
+
+**Solución:** `outputPath: { base: "../backend/public", browser: "" }` en `angular.json`, de modo que el build escribe directamente en la carpeta servida.
+
+**Verificación:** `backend/public/index.html` y assets con hash presentes tras `npm run build`.

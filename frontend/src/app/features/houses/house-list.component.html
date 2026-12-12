@@ -1,0 +1,85 @@
+<section class="page-hero house-hero">
+  <div class="container">
+    <p class="eyebrow">Arquitectura viva</p>
+    <div class="page-hero-row">
+      <div>
+        <h1 class="display-sm">Casonas patrimoniales</h1>
+        <p class="lead">
+          Tapia, madera y hierro forjado. Cada fachada guarda la historia de las familias que
+          construyeron el Coro que hoy recorre el mundo.
+        </p>
+      </div>
+      <div class="map-counter">
+        <strong>{{ total() }}</strong>
+        <span>casonas catalogadas</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="filter-bar">
+      <form class="search-bar search-bar-sm" (submit)="submit($event)" role="search">
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <input
+          type="search"
+          placeholder="Buscar casona, estilo o propietario…"
+          aria-label="Buscar casonas"
+          [value]="search()"
+          (input)="search.set($any($event.target).value)"
+        />
+        <button class="btn btn-primary btn-sm" type="submit">Buscar</button>
+      </form>
+    </div>
+
+    <div class="category-scroll">
+      <button type="button" class="chip" [class.is-active]="level() === 'all'" (click)="setLevel('all')">
+        Todas
+      </button>
+      @for (item of levels; track item.value) {
+        <button
+          type="button"
+          class="chip"
+          [class.is-active]="level() === item.value"
+          (click)="setLevel(item.value)"
+        >
+          <i class="bi bi-house-heart"></i> {{ item.label }}
+        </button>
+      }
+    </div>
+
+    @if (loading()) {
+      <div class="card-grid">
+        @for (item of [1, 2, 3, 4]; track item) {
+          <div class="skeleton card-skeleton"></div>
+        }
+      </div>
+    } @else if (houses().length) {
+      <div class="card-grid">
+        @for (item of houses(); track item._id) {
+          <app-catalog-card
+            kind="house"
+            [title]="item.name"
+            [kicker]="item.code"
+            [description]="item.shortDescription || item.history || ''"
+            [image]="item.facadeImageUrl || item.images?.[0]"
+            [url]="'/casonas/' + (item.slug ?? item._id)"
+            [meta]="meta(item)"
+            [badge]="item.heritageLevel === 'national' ? 'Valor nacional' : ''"
+            icon="bi-house-heart-fill"
+          />
+        }
+      </div>
+    } @else {
+      <div class="empty-state">
+        <i class="bi bi-house-heart"></i>
+        <h2>No hay casonas con ese criterio</h2>
+        <p>Prueba otra búsqueda o consulta todas las fichas publicadas.</p>
+        <button type="button" class="btn btn-outline" (click)="search.set(''); level.set('all'); load()">
+          Ver todas las casonas
+        </button>
+      </div>
+    }
+  </div>
+</section>

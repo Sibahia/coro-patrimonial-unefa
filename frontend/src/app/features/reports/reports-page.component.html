@@ -1,0 +1,175 @@
+<section class="page-hero report-hero">
+  <div class="container">
+    <p class="eyebrow">Cuidado colectivo</p>
+    <div class="page-hero-row">
+      <div>
+        <h1 class="display-sm">Reportes ciudadanos</h1>
+        <p class="lead">
+          Una fachada agrietada, una plaza sin luz, una rampa bloqueada. Tu mirada ayuda a que
+          las instituciones actúen y el patrimonio siga en pie.
+        </p>
+      </div>
+      <div class="report-stats">
+        <div><strong>{{ pendingCount() }}</strong><span>en seguimiento</span></div>
+        <div><strong>{{ resolvedCount() }}</strong><span>resueltos</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container report-layout">
+    <div class="report-form-card">
+      <h2><i class="bi bi-megaphone"></i> Nuevo reporte</h2>
+      <p class="muted-small">
+        No necesitas cuenta. Si dejas tu correo, el equipo podrá contactarte para dar seguimiento.
+      </p>
+
+      <form (submit)="submit($event)" class="form-stack">
+        <label class="field">
+          <span>Tipo de incidencia *</span>
+          <select [ngModel]="category()" (ngModelChange)="category.set($event)" name="category">
+            @for (item of categories; track item.value) {
+              <option [value]="item.value">{{ item.label }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Título breve *</span>
+          <input
+            type="text"
+            name="title"
+            maxlength="180"
+            placeholder="Ej: Luminaria dañada en la Plaza Mayor"
+            [ngModel]="title()"
+            (ngModelChange)="title.set($event)"
+            required
+          />
+        </label>
+
+        <label class="field">
+          <span>Describe lo que viste *</span>
+          <textarea
+            name="description"
+            rows="4"
+            maxlength="2000"
+            placeholder="Ubicación aproximada, riesgos visibles y cualquier detalle útil…"
+            [ngModel]="description()"
+            (ngModelChange)="description.set($event)"
+            required
+          ></textarea>
+        </label>
+
+        <div class="field">
+          <span>Prioridad</span>
+          <div class="chip-group">
+            <button type="button" class="chip chip-sm" [class.is-active]="priority() === 'low'" (click)="priority.set('low')">Baja</button>
+            <button type="button" class="chip chip-sm" [class.is-active]="priority() === 'medium'" (click)="priority.set('medium')">Media</button>
+            <button type="button" class="chip chip-sm" [class.is-active]="priority() === 'high'" (click)="priority.set('high')">Alta</button>
+          </div>
+        </div>
+
+        <label class="field">
+          <span>Dirección o referencia</span>
+          <input
+            type="text"
+            name="address"
+            maxlength="220"
+            placeholder="Calle, esquina o lugar cercano"
+            [ngModel]="address()"
+            (ngModelChange)="address.set($event)"
+          />
+        </label>
+
+        <div class="coord-grid">
+          <label class="field">
+            <span>Latitud</span>
+            <input type="number" step="0.000001" name="lat" placeholder="11.4055" [ngModel]="latitude()" (ngModelChange)="latitude.set($event ? +$event : null)" />
+          </label>
+          <label class="field">
+            <span>Longitud</span>
+            <input type="number" step="0.000001" name="lng" placeholder="-69.6770" [ngModel]="longitude()" (ngModelChange)="longitude.set($event ? +$event : null)" />
+          </label>
+        </div>
+
+        <button type="button" class="btn btn-outline btn-sm" (click)="useMyLocation()" [disabled]="locating()">
+          <i class="bi bi-crosshair"></i>
+          {{ locating() ? 'Buscando…' : 'Usar mi ubicación actual' }}
+        </button>
+
+        <div class="coord-grid">
+          <label class="field">
+            <span>Tu nombre (opcional)</span>
+            <input type="text" name="reporterName" [ngModel]="reporterName()" (ngModelChange)="reporterName.set($event)" placeholder="Vecino del centro" />
+          </label>
+          <label class="field">
+            <span>Email (opcional)</span>
+            <input type="email" name="reporterEmail" [ngModel]="reporterEmail()" (ngModelChange)="reporterEmail.set($event)" placeholder="tu@correo.com" />
+          </label>
+        </div>
+
+        <button class="btn btn-primary" type="submit" [disabled]="submitting()">
+          <i class="bi bi-send"></i>
+          {{ submitting() ? 'Enviando…' : 'Enviar reporte' }}
+        </button>
+        <p class="privacy-note">
+          Tu correo no se muestra públicamente. Solo el equipo gestor puede verlo para dar seguimiento.
+        </p>
+      </form>
+    </div>
+
+    <div class="report-list-col">
+      <div class="filter-row">
+        <div class="category-scroll no-margin">
+          <button type="button" class="chip chip-sm" [class.is-active]="filter() === 'all'" (click)="setFilter('all')">Todos</button>
+          <button type="button" class="chip chip-sm" [class.is-active]="filter() === 'pending'" (click)="setFilter('pending')">Pendientes</button>
+          <button type="button" class="chip chip-sm" [class.is-active]="filter() === 'reviewing'" (click)="setFilter('reviewing')">En revisión</button>
+          <button type="button" class="chip chip-sm" [class.is-active]="filter() === 'resolved'" (click)="setFilter('resolved')">Resueltos</button>
+        </div>
+      </div>
+
+      <div class="report-map">
+        <app-map-view [markers]="markers()" height="300px" [zoom]="15" [interactive]="false" />
+      </div>
+
+      @if (loading()) {
+        @for (item of [1, 2, 3]; track item) {
+          <div class="skeleton list-skeleton"></div>
+        }
+      } @else if (!filtered().length) {
+        <div class="empty-inline">
+          <i class="bi bi-clipboard-check"></i>
+          <p>No hay reportes con este estado.</p>
+        </div>
+      } @else {
+        <div class="report-feed">
+          @for (item of filtered(); track item._id) {
+            <article class="report-card">
+              <div class="report-card-head">
+                <span class="report-icon"><i class="bi" [class]="reportCategory(item.category).icon"></i></span>
+                <div>
+                  <p class="card-kicker">{{ reportCategory(item.category).label }} · {{ formatDate(item.createdAt) }}</p>
+                  <h2>{{ item.title }}</h2>
+                </div>
+                <span class="status-badge" [class]="statusClass(item.reportStatus)">
+                  {{ reportStatusLabel(item.reportStatus) }}
+                </span>
+              </div>
+              <p>{{ item.description }}</p>
+              @if (item.location?.address) {
+                <p class="muted-small"><i class="bi bi-geo-alt"></i> {{ item.location?.address }}</p>
+              }
+              @if (item.resolutionNotes) {
+                <div class="resolution-note">
+                  <i class="bi bi-check2-circle"></i>
+                  <span>{{ item.resolutionNotes }}</span>
+                </div>
+              }
+            </article>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</section>

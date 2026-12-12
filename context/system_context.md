@@ -2,32 +2,41 @@
 
 ## Visión general
 
-Sistema Full Stack para el **Coro Patrimonial de la UNEFA** (Universidad Nacional Experimental de la Fuerza Armada). Centraliza la gestión y difusión del quehacer coral y de su patrimonio cultural: integrantes, obras de repertorio, presentaciones y archivo histórico.
+**Coro Patrimonial Inteligente (FalconnSync)** es una plataforma web para interpretar, recorrer y cuidar el patrimonio del Centro Histórico de Coro, declarado Patrimonio Mundial por la UNESCO en 1993. Integra un mapa interactivo, fichas de lugares y casonas, recorridos temáticos, reportes ciudadanos y un guía turístico autónomo con inteligencia artificial.
 
 ## Problema que resuelve
 
-Hoy la información del coro está dispersa en documentos, redes sociales y archivos personales. No existe una fuente única y confiable para:
+La información patrimonial de Coro está dispersa en folletos, redes sociales y conocimientos locales no sistematizados. El visitante no sabe qué mirar ni por qué es valioso; el equipo gestor no tiene un canal ordenado para recibir alertas de deterioro; y el material histórico no se reutiliza para generar experiencias guiadas.
 
-- Mostrar quiénes conforman el coro y sus voces.
-- Publicar el repertorio con partituras y grabaciones.
-- Convocar y difundir conciertos, ensayos y grabaciones.
-- Conservar y exponer fotografías, documentos, audios y videos históricos.
+La plataforma concentra ese conocimiento en una base de datos MongoDB y lo expone en tres capas:
+
+1. **Interpretación**: fichas con historia, estilo, valor patrimonial y ubicación.
+2. **Recorrido**: rutas con paradas ordenadas, duración y mapa.
+3. **Cuidado**: reportes ciudadanos con seguimiento institucional.
 
 ## Público objetivo
 
 | Perfil | Necesidad |
 |---|---|
-| Directiva / administradores | Gestionar usuarios, contenido y publicaciones |
-| Editores del coro | Cargar obras, eventos y piezas patrimoniales |
-| Coristas | Consultar repertorio y eventos propios |
-| Visitantes del sitio | Conocer el coro, su historia y su agenda pública |
+| Turista nacional o extranjero | Saber qué visitar, cómo llegar y qué historia tiene |
+| Docente / investigador | Consultar fichas patrimoniales y rutas temáticas |
+| Ciudadano | Reportar daños, limpieza, alumbrado o inseguridad |
+| Equipo gestor (admin/editor) | Publicar contenido y atender reportes |
+| Institución patrimonial | Contar con métricas y trazabilidad |
 
-## Alcance del sistema
+## Alcance
 
-- **Backend (`projects/backend`):** API REST + Socket.IO, MongoDB, autenticación JWT con roles.
-- **Frontend (`projects/frontend`):** SPA pública + panel de administración (Angular Standalone + Signals).
-- **Mobile (`projects/mobile`):** aplicación Kotlin para consulta y notificaciones.
+- **Backend (`backend/`)**: API REST + Socket.IO, MongoDB, JWT con roles, guía IA, recomendaciones, uploads.
+- **Frontend (`frontend/`)**: SPA pública y panel administrativo (Angular Standalone + Signals).
+- **Mobile (`mobile/`)**: línea futura para una app Kotlin de consulta y notificaciones (no implementada en esta entrega).
+
+## Fuera de alcance
+
+- Venta de entradas o pasarela de pagos.
+- Realidad aumentada.
+- Gestión de inventario museístico.
+- Reemplazo de los sistemas oficiales de la alcaldía.
 
 ## Convención de lenguaje
 
-Los nombres de entidades, campos, colecciones, rutas y eventos son **inglés**. La documentación narrativa se escribe en español.
+Entidades, campos, rutas y eventos en **inglés**. Documentación narrativa y UI en **español**.

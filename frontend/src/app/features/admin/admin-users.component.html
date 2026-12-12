@@ -1,0 +1,122 @@
+<div class="content-toolbar">
+  <div>
+    <h2 class="panel-title">Usuarios y roles</h2>
+    <p class="muted-small">Solo administradores pueden crear cuentas y cambiar permisos.</p>
+  </div>
+  <button type="button" class="btn btn-primary" (click)="openForm()">
+    <i class="bi bi-person-plus"></i> Nuevo usuario
+  </button>
+</div>
+
+<div class="filter-bar admin-filter">
+  <div class="search-bar search-bar-sm">
+    <i class="bi bi-search" aria-hidden="true"></i>
+    <input
+      type="search"
+      placeholder="Buscar por nombre o correo…"
+      aria-label="Buscar usuarios"
+      [value]="search()"
+      (input)="search.set($any($event.target).value)"
+      (keydown.enter)="load()"
+    />
+    <button type="button" class="btn btn-primary btn-sm" (click)="load()">Buscar</button>
+  </div>
+</div>
+
+@if (loading()) {
+  @for (item of [1, 2, 3]; track item) {
+    <div class="skeleton list-skeleton"></div>
+  }
+} @else {
+  <div class="admin-table users-table">
+    <div class="admin-table-head">
+      <span>Usuario</span>
+      <span>Correo</span>
+      <span>Rol</span>
+      <span>Estado</span>
+      <span class="align-right">Acciones</span>
+    </div>
+
+    @for (user of users(); track user.id) {
+      <div class="admin-row">
+        <div class="admin-name">
+          <span class="user-initial">{{ user.name.charAt(0) }}</span>
+          <strong>{{ user.name }}</strong>
+        </div>
+        <div>{{ user.email }}</div>
+        <div>
+          <select
+            class="compact-select"
+            [ngModel]="user.role"
+            (ngModelChange)="changeRole(user, $event)"
+            [disabled]="user.id === auth.user()?.id"
+            aria-label="Rol del usuario"
+          >
+            <option value="admin">Administrador</option>
+            <option value="editor">Editor</option>
+            <option value="viewer">Visitante</option>
+          </select>
+        </div>
+        <div>
+          <span class="status-badge" [class.status-resolved]="user.status" [class.status-rejected]="!user.status">
+            {{ user.status ? 'Activo' : 'Inactivo' }}
+          </span>
+        </div>
+        <div class="admin-actions">
+          @if (user.id !== auth.user()?.id) {
+            <button type="button" class="icon-button" [title]="user.status ? 'Desactivar' : 'Reactivar'" (click)="toggleStatus(user)">
+              <i class="bi" [class.bi-person-dash]="user.status" [class.bi-person-check]="!user.status"></i>
+            </button>
+          } @else {
+            <span class="muted-small">Tu cuenta</span>
+          }
+        </div>
+      </div>
+    }
+  </div>
+}
+
+@if (formOpen()) {
+  <div class="drawer-backdrop" (click)="closeForm()" aria-hidden="true"></div>
+  <aside class="editor-drawer narrow-drawer" role="dialog" aria-modal="true" aria-label="Crear usuario">
+    <header class="drawer-head">
+      <div>
+        <p class="eyebrow">Nueva cuenta</p>
+        <h2>Crear usuario</h2>
+      </div>
+      <button type="button" class="icon-button" aria-label="Cerrar" (click)="closeForm()">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </header>
+
+    <form class="drawer-body form-stack" (submit)="create(); $event.preventDefault()">
+      <label class="field">
+        <span>Nombre completo *</span>
+        <input type="text" name="name" [(ngModel)]="form.name" required />
+      </label>
+      <label class="field">
+        <span>Correo electrónico *</span>
+        <input type="email" name="email" [(ngModel)]="form.email" required />
+      </label>
+      <label class="field">
+        <span>Contraseña temporal * (mínimo 8 caracteres)</span>
+        <input type="password" name="password" [(ngModel)]="form.password" minlength="8" required />
+      </label>
+      <label class="field">
+        <span>Rol</span>
+        <select name="role" [(ngModel)]="form.role">
+          <option value="editor">Editor</option>
+          <option value="admin">Administrador</option>
+          <option value="viewer">Visitante</option>
+        </select>
+      </label>
+
+      <div class="drawer-actions">
+        <button type="button" class="btn btn-outline" (click)="closeForm()">Cancelar</button>
+        <button type="submit" class="btn btn-primary" [disabled]="saving()">
+          {{ saving() ? 'Creando…' : 'Crear usuario' }}
+        </button>
+      </div>
+    </form>
+  </aside>
+}

@@ -7,6 +7,7 @@ node_modules/
 .env
 .env.*
 !.env.example
+!**/.env.example
 
 # Logs
 logs/
@@ -16,27 +17,34 @@ yarn-debug.log*
 yarn-error.log*
 
 # Uploads: only placeholders and the APK manifest are versioned
-projects/backend/uploads/*
-!projects/backend/uploads/images/
-!projects/backend/uploads/documents/
-!projects/backend/uploads/audios/
-!projects/backend/uploads/apks/
-projects/backend/uploads/images/*
-!projects/backend/uploads/images/.gitkeep
-projects/backend/uploads/documents/*
-!projects/backend/uploads/documents/.gitkeep
-projects/backend/uploads/audios/*
-!projects/backend/uploads/audios/.gitkeep
-projects/backend/uploads/apks/*
-!projects/backend/uploads/apks/version.json
+backend/uploads/*
+!backend/uploads/images/
+!backend/uploads/documents/
+!backend/uploads/apks/
+backend/uploads/images/*
+!backend/uploads/images/.gitkeep
+backend/uploads/documents/*
+!backend/uploads/documents/.gitkeep
+backend/uploads/apks/*
+!backend/uploads/apks/version.json
+!backend/uploads/apks/.gitkeep
 
 # Legacy binary backup (not part of the public repository)
-projects/backend/backup.doc
+backend/backup.doc
 
 # Build / coverage output
 dist/
+dist-entrega/
 build/
 coverage/
+frontend/dist/
+backend/public/*
+!backend/public/.gitkeep
+
+# Mobile build output
+mobile/.gradle/
+mobile/app/build/
+mobile/build/
 
 # OS and editor files
 .DS_Store

@@ -1,0 +1,122 @@
+@if (loading()) {
+  <section class="section">
+    <div class="container">
+      <div class="skeleton detail-skeleton"></div>
+    </div>
+  </section>
+} @else if (notFound()) {
+  <section class="section">
+    <div class="container narrow center">
+      <p class="eyebrow">Ficha no disponible</p>
+      <h1 class="display-sm">Este lugar no está publicado</h1>
+      <p class="lead">Puede que haya cambiado de nombre o que ya no forme parte del catálogo.</p>
+      <a routerLink="/puntos-de-interes" class="btn btn-primary">Volver al catálogo</a>
+    </div>
+  </section>
+} @else if (item(); as place) {
+  <section class="detail-hero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Ruta de navegación">
+        <a routerLink="/">Inicio</a>
+        <i class="bi bi-chevron-right"></i>
+        <a routerLink="/puntos-de-interes">Puntos de interés</a>
+        <i class="bi bi-chevron-right"></i>
+        <span>{{ place.name }}</span>
+      </nav>
+
+      <div class="detail-grid">
+        <div class="detail-media">
+          @if (place.images?.[0]) {
+            <img [src]="place.images[0]" [alt]="place.name" />
+          } @else {
+            <div class="detail-placeholder">
+              <i class="bi" [class]="category(place).icon"></i>
+              <span>{{ category(place).label }}</span>
+            </div>
+          }
+        </div>
+
+        <div class="detail-copy">
+          <p class="eyebrow">{{ category(place).label }} · Centro Histórico de Coro</p>
+          <h1 class="display-sm">{{ place.name }}</h1>
+          <p class="lead">{{ place.shortDescription }}</p>
+
+          <div class="fact-grid">
+            <div class="fact">
+              <i class="bi bi-clock-history"></i>
+              <span>Horario</span>
+              <strong>{{ place.visitInfo?.schedule || 'Horario libre' }}</strong>
+            </div>
+            <div class="fact">
+              <i class="bi bi-ticket-perforated"></i>
+              <span>Entrada</span>
+              <strong>{{ place.visitInfo?.ticketPrice || 'Gratuita' }}</strong>
+            </div>
+            <div class="fact">
+              <i class="bi bi-universal-access"></i>
+              <span>Accesibilidad</span>
+              <strong>{{ place.visitInfo?.accessibility || 'Consultar en sitio' }}</strong>
+            </div>
+          </div>
+
+          <div class="detail-actions">
+            <a class="btn btn-primary" [href]="mapsLink(place.location?.coordinates)" target="_blank" rel="noopener">
+              <i class="bi bi-geo-alt"></i> Cómo llegar
+            </a>
+            <a routerLink="/guia" class="btn btn-outline">
+              <i class="bi bi-stars"></i> Preguntar al guía
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section detail-body">
+    <div class="container detail-columns">
+      <div class="prose">
+        @if (place.description) {
+          <h2>Sobre este lugar</h2>
+          <p>{{ place.description }}</p>
+        }
+        @if (place.history) {
+          <h2>Memoria e historia</h2>
+          <p>{{ place.history }}</p>
+        }
+        @if (place.tags?.length) {
+          <div class="tag-row">
+            @for (tag of place.tags; track tag) {
+              <span class="tag">#{{ tag }}</span>
+            }
+          </div>
+        }
+      </div>
+
+      <aside class="detail-aside">
+        <div class="aside-card">
+          <h3><i class="bi bi-signpost-split"></i> Recorridos que lo incluyen</h3>
+          @if (relatedRoutes().length) {
+            @for (route of relatedRoutes(); track route._id) {
+              <a class="aside-route" [routerLink]="'/recorridos/' + (route.slug ?? route._id)">
+                <div>
+                  <strong>{{ route.name }}</strong>
+                  <small>{{ themeLabel(route.theme) }} · {{ formatMinutes(route.durationMinutes) }}</small>
+                </div>
+                <i class="bi bi-arrow-right"></i>
+              </a>
+            }
+          } @else {
+            <p class="muted-small">Aún no forma parte de un recorrido publicado.</p>
+          }
+        </div>
+
+        @if (place.location?.coordinates) {
+          <div class="aside-map">
+            <app-map-view [markers]="markers(place)" height="240px" [zoom]="17" [interactive]="false" />
+            <p class="muted-small"><i class="bi bi-pin-map"></i> {{ place.location?.address || 'Centro Histórico de Coro' }}</p>
+          </div>
+        }
+      </aside>
+    </div>
+  </section>
+}

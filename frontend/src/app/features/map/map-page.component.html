@@ -1,0 +1,130 @@
+<section class="page-hero compact">
+  <div class="container">
+    <p class="eyebrow">Geografía de la memoria</p>
+    <div class="page-hero-row">
+      <div>
+        <h1 class="display-sm">Mapa del Centro Histórico</h1>
+        <p class="lead">
+          Explora lugares, casonas y reportes ciudadanos en una sola vista. Toca un pin para
+          conocer su historia y abrir la ficha completa.
+        </p>
+      </div>
+      <div class="map-counter">
+        <strong>{{ markers().length }}</strong>
+        <span>puntos georreferenciados</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section map-section">
+  <div class="container">
+    <div class="map-toolbar">
+      <div class="search-bar search-bar-sm">
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <input
+          type="search"
+          placeholder="Filtrar por nombre o tema…"
+          aria-label="Filtrar el mapa"
+          (input)="search.set($any($event.target).value)"
+        />
+      </div>
+
+      <div class="layer-toggles" role="group" aria-label="Capas del mapa">
+        <button type="button" class="layer-chip layer-poi" [class.is-active]="showPoints()" (click)="toggleLayer('points')">
+          <i class="bi bi-geo-alt-fill"></i> Lugares
+        </button>
+        <button type="button" class="layer-chip layer-house" [class.is-active]="showHouses()" (click)="toggleLayer('houses')">
+          <i class="bi bi-house-heart-fill"></i> Casonas
+        </button>
+        <button type="button" class="layer-chip layer-report" [class.is-active]="showReports()" (click)="toggleLayer('reports')">
+          <i class="bi bi-exclamation-diamond-fill"></i> Reportes
+        </button>
+      </div>
+    </div>
+
+    <div class="category-scroll">
+      <button type="button" class="chip" [class.is-active]="category() === 'all'" (click)="setCategory('all')">
+        Todo el centro
+      </button>
+      @for (item of categories; track item.value) {
+        <button
+          type="button"
+          class="chip"
+          [class.is-active]="category() === item.value"
+          (click)="setCategory(item.value)"
+        >
+          <i class="bi" [class]="item.icon"></i> {{ item.label }}
+        </button>
+      }
+    </div>
+
+    <div class="map-layout">
+      <aside class="map-list" aria-label="Resultados del mapa">
+        <div class="map-list-head">
+          <span>{{ results().length }} resultados</span>
+          <button type="button" class="link-button" (click)="clearFilters()">Limpiar</button>
+        </div>
+
+        @if (loading()) {
+          @for (item of [1, 2, 3, 4]; track item) {
+            <div class="skeleton list-skeleton"></div>
+          }
+        } @else if (!results().length) {
+          <div class="empty-inline">
+            <i class="bi bi-compass"></i>
+            <p>No hay lugares con esos filtros.</p>
+            <button type="button" class="btn btn-outline btn-sm" (click)="clearFilters()">Ver todo</button>
+          </div>
+        } @else {
+          @for (item of results(); track item.id) {
+            <button
+              type="button"
+              class="map-result"
+              [class.is-selected]="selected()?.id === item.id"
+              (click)="select(item)"
+            >
+              <span class="result-icon" [class]="'result-' + item.kind">
+                <i class="bi" [class]="iconFor(item.kind)"></i>
+              </span>
+              <span class="result-copy">
+                <strong>{{ item.title }}</strong>
+                <small>{{ item.subtitle }} · {{ item.meta }}</small>
+              </span>
+              <i class="bi bi-chevron-right"></i>
+            </button>
+          }
+        }
+      </aside>
+
+      <div class="map-main">
+        <app-map-view
+          [markers]="markers()"
+          height="560px"
+          [zoom]="15"
+          (markerSelected)="markerSelected($event)"
+        />
+
+        @if (selected(); as item) {
+          <div class="map-detail-card">
+            <span class="result-icon" [class]="'result-' + item.kind">
+              <i class="bi" [class]="iconFor(item.kind)"></i>
+            </span>
+            <div class="map-detail-copy">
+              <p class="card-kicker">{{ item.subtitle }}</p>
+              <h2>{{ item.title }}</h2>
+              <p>{{ item.description }}</p>
+              <span class="muted-small">{{ item.meta }}</span>
+            </div>
+            <a [routerLink]="item.url" class="btn btn-primary btn-sm">
+              Ver ficha <i class="bi bi-arrow-right"></i>
+            </a>
+            <button type="button" class="icon-button" aria-label="Cerrar detalle" (click)="selected.set(null)">
+              <i class="bi bi-x-lg"></i>
+            </button>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</section>

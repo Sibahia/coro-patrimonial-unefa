@@ -1,0 +1,265 @@
+<section class="hero">
+  <div class="hero-glow" aria-hidden="true"></div>
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="eyebrow-dot"></span> Patrimonio Mundial · UNESCO 1993</p>
+      <h1 class="display">Coro se cuenta<br /><em>caminando.</em></h1>
+      <p class="lead">
+        La primera ciudad fundada en tierra firme de América te espera entre casonas de tapia,
+        patios secretos y calles que guardan cinco siglos de historia. Un guía con inteligencia
+        artificial te acompaña a tu ritmo.
+      </p>
+
+      <form class="search-bar" (submit)="submitSearch($event)" role="search">
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <input
+          type="search"
+          name="q"
+          placeholder="Busca una plaza, una casona o un tema…"
+          aria-label="Buscar lugares del centro histórico"
+          (input)="search.set($any($event.target).value)"
+        />
+        <button class="btn btn-primary" type="submit">Explorar</button>
+      </form>
+
+      <div class="hero-stats">
+        <div><strong>{{ points().length || '7' }}</strong><span>lugares con historia</span></div>
+        <div><strong>{{ houses().length || '4' }}</strong><span>casonas patrimoniales</span></div>
+        <div><strong>{{ routes().length || '3' }}</strong><span>rutas a pie</span></div>
+        <div><strong>24/7</strong><span>guía inteligente</span></div>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="hero-map-card">
+        <app-map-view
+          [markers]="markers()"
+          height="100%"
+          [interactive]="false"
+          [center]="[11.4055, -69.677]"
+          [zoom]="15"
+        />
+        <div class="map-caption">
+          <i class="bi bi-pin-map-fill"></i>
+          Centro Histórico de Coro
+        </div>
+      </div>
+
+      <a class="ai-float" routerLink="/guia">
+        <span class="ai-avatar"><i class="bi bi-stars"></i></span>
+        <span>
+          <strong>Guía IA disponible</strong>
+          <small>“¿Qué casonas puedo visitar hoy?”</small>
+        </span>
+        <i class="bi bi-arrow-up-right"></i>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="section reco-section">
+  <div class="container">
+    <div class="section-head split">
+      <div>
+        <p class="eyebrow">Plan a tu medida</p>
+        <h2>Dinos qué te mueve y armamos el paseo.</h2>
+      </div>
+      <p class="section-note">
+        Recomendaciones automáticas construidas con el catálogo patrimonial: intereses,
+        tiempo disponible y lugares destacados.
+      </p>
+    </div>
+
+    <div class="reco-controls">
+      <div class="chip-group" role="group" aria-label="Intereses">
+        @for (interest of interests; track interest.value) {
+          <button
+            type="button"
+            class="chip"
+            [class.is-active]="selectedInterests().includes(interest.value)"
+            (click)="toggleInterest(interest.value)"
+          >
+            <i class="bi" [class]="interest.icon"></i> {{ interest.label }}
+          </button>
+        }
+      </div>
+      <div class="chip-group duration-group" role="group" aria-label="Tiempo disponible">
+        @for (duration of durations; track duration.value) {
+          <button
+            type="button"
+            class="chip chip-ghost"
+            [class.is-active]="minutes() === duration.value"
+            (click)="selectMinutes(duration.value)"
+          >
+            {{ duration.label }}
+          </button>
+        }
+      </div>
+    </div>
+
+    @if (recoLoading()) {
+      <div class="reco-grid">
+        @for (item of [1, 2, 3]; track item) {
+          <div class="skeleton reco-skeleton"></div>
+        }
+      </div>
+    } @else if (recommendations().length) {
+      <div class="reco-grid">
+        @for (item of recommendations(); track item.id) {
+          <a class="reco-card" [routerLink]="item.url">
+            <div class="reco-top">
+              <span class="reco-type">
+                <i
+                  class="bi"
+                  [class.bi-geo-alt-fill]="item.type === 'PointOfInterest'"
+                  [class.bi-house-heart-fill]="item.type === 'HeritageHouse'"
+                  [class.bi-signpost-split-fill]="item.type === 'TourRoute'"
+                ></i>
+                {{ item.type === 'HeritageHouse' ? 'Casona' : item.type === 'TourRoute' ? 'Recorrido' : 'Lugar' }}
+              </span>
+              <i class="bi bi-arrow-up-right"></i>
+            </div>
+            <h3>{{ item.title }}</h3>
+            <p>{{ item.description || item.subtitle }}</p>
+            <div class="reco-reason"><i class="bi bi-lightning-charge-fill"></i> {{ item.reason }}</div>
+          </a>
+        }
+      </div>
+    } @else {
+      <p class="empty-inline">No encontramos coincidencias. Prueba con otro interés.</p>
+    }
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head split">
+      <div>
+        <p class="eyebrow">Lugares imperdibles</p>
+        <h2>El centro histórico, puerta por puerta.</h2>
+      </div>
+      <a routerLink="/puntos-de-interes" class="link-arrow">Ver todos los lugares <i class="bi bi-arrow-right"></i></a>
+    </div>
+
+    <div class="card-grid">
+      @for (item of featuredPoints(); track item._id) {
+        <app-catalog-card
+          kind="poi"
+          [title]="item.name"
+          [kicker]="poiKicker(item)"
+          [description]="item.shortDescription || item.description || ''"
+          [image]="item.images?.[0]"
+          [url]="'/puntos-de-interes/' + (item.slug ?? item._id)"
+          [meta]="poiMeta(item)"
+          [badge]="item.isFeatured ? 'Destacado' : ''"
+          [featured]="item.isFeatured ?? false"
+          icon="bi-geo-alt-fill"
+        />
+      }
+    </div>
+  </div>
+</section>
+
+<section class="section houses-section">
+  <div class="container">
+    <div class="section-head split">
+      <div>
+        <p class="eyebrow">Memoria construida</p>
+        <h2>Casonas que sostienen la ciudad.</h2>
+      </div>
+      <a routerLink="/casonas" class="link-arrow">Recorrer las casonas <i class="bi bi-arrow-right"></i></a>
+    </div>
+
+    <div class="card-grid">
+      @for (item of featuredHouses(); track item._id) {
+        <app-catalog-card
+          kind="house"
+          [title]="item.name"
+          [kicker]="item.code"
+          [description]="item.shortDescription || item.history || ''"
+          [image]="item.facadeImageUrl || item.images?.[0]"
+          [url]="'/casonas/' + (item.slug ?? item._id)"
+          [meta]="houseMeta(item)"
+          [badge]="item.heritageLevel === 'national' ? 'Valor nacional' : ''"
+          icon="bi-house-heart-fill"
+        />
+      }
+    </div>
+  </div>
+</section>
+
+<section class="section routes-section">
+  <div class="container">
+    <div class="section-head split">
+      <div>
+        <p class="eyebrow eyebrow-light">A pie, sin prisa</p>
+        <h2 class="light">Recorridos con narrativa.</h2>
+      </div>
+      <a routerLink="/recorridos" class="link-arrow light-link">Ver todos los recorridos <i class="bi bi-arrow-right"></i></a>
+    </div>
+
+    <div class="route-grid">
+      @for (item of featuredRoutes(); track item._id) {
+        <a class="route-card" [routerLink]="'/recorridos/' + (item.slug ?? item._id)">
+          <div class="route-head">
+            <span class="route-theme">{{ themeLabel(item.theme) }}</span>
+            <span class="route-time"><i class="bi bi-clock"></i> {{ formatMinutes(item.durationMinutes) }}</span>
+          </div>
+          <h3>{{ item.name }}</h3>
+          <p>{{ item.description }}</p>
+          <div class="route-foot">
+            <span><i class="bi bi-signpost-split"></i> {{ item.stops?.length || 0 }} paradas</span>
+            <span><i class="bi bi-speedometer2"></i> {{ item.difficulty === 'moderate' ? 'Moderada' : item.difficulty === 'demanding' ? 'Exigente' : 'Fácil' }}</span>
+            <i class="bi bi-arrow-up-right route-arrow"></i>
+          </div>
+        </a>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="section guide-section">
+  <div class="container guide-grid">
+    <div>
+      <p class="eyebrow">Inteligencia al servicio del patrimonio</p>
+      <h2>Un guía que nunca cierra.</h2>
+      <p class="lead">
+        Pregunta por una casona, pide un plan de dos horas o descubre qué se esconde tras una
+        fachada. El guía responde con información verificada del catálogo y cita cada lugar.
+      </p>
+      <ul class="check-list">
+        <li><i class="bi bi-check2-circle"></i> Respuestas basadas en la base de datos patrimonial</li>
+        <li><i class="bi bi-check2-circle"></i> Español e inglés, por texto</li>
+        <li><i class="bi bi-check2-circle"></i> Fuentes enlazadas a cada ficha</li>
+      </ul>
+      <a routerLink="/guia" class="btn btn-primary">Conversar con el guía <i class="bi bi-arrow-right"></i></a>
+    </div>
+
+    <div class="chat-mock">
+      <div class="chat-mock-head">
+        <span class="ai-avatar"><i class="bi bi-stars"></i></span>
+        <div><strong>Guía Coro</strong><small>En línea · responde en segundos</small></div>
+      </div>
+      <div class="bubble user">¿Qué puedo ver en dos horas cerca de la Plaza Mayor?</div>
+      <div class="bubble assistant">
+        Empieza en la Catedral, sigue por la Casa de las Ventanas de Hierro y cierra en el
+        Museo de Arte Coro. Son unos 1.800 metros a pie y puedes hacerlo sin apuro.
+        <div class="bubble-sources">
+          <span><i class="bi bi-geo-alt-fill"></i> Plaza Mayor</span>
+          <span><i class="bi bi-house-heart-fill"></i> Ventanas de Hierro</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section report-cta">
+  <div class="container report-cta-inner">
+    <div>
+      <p class="eyebrow eyebrow-light">Cuidar también es conocer</p>
+      <h2 class="light">¿Viste una fachada dañada o una calle sin luz?</h2>
+      <p>Reporta la incidencia y ayuda a que el centro histórico siga vivo para las próximas generaciones.</p>
+    </div>
+    <a routerLink="/reportes" class="btn btn-sand">Hacer un reporte <i class="bi bi-arrow-right"></i></a>
+  </div>
+</section>
