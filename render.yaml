@@ -1,22 +1,23 @@
-# Render Blueprint — API Coro Patrimonial UNEFA
-# Crear desde: https://dashboard.render.com/ → New → Blueprint
-# La documentación completa está en docs/despliegue_render.md
+# Render Blueprint · Coro Patrimonial Inteligente
+# New → Blueprint → seleccionar el repositorio.
+# Documentación: infra-docs/04-despliegue.md
 services:
   - type: web
-    name: coro-patrimonial-unefa-api
+    name: prj16-coro-patrimonial-ia
     runtime: node
     region: oregon
     plan: free
-    rootDir: projects/backend
+    rootDir: backend
     buildCommand: npm ci
     startCommand: npm start
     healthCheckPath: /api/health
-    initialDeployHook: npm run seed
     envVars:
       - key: NODE_VERSION
         value: '26'
       - key: NODE_ENV
         value: production
+      - key: PORT
+        value: '18516'
       - key: MONGO_URI
         sync: false
       - key: JWT_ACCESS_SECRET
@@ -31,3 +32,9 @@ services:
         value: 'true'
       - key: UPLOAD_MAX_SIZE_MB
         value: '10'
+      - key: GUIDE_LLM_API_KEY
+        sync: false
+      - key: GUIDE_LLM_BASE_URL
+        value: https://api.openai.com/v1/chat/completions
+      - key: GUIDE_MODEL
+        value: gpt-4o-mini

@@ -1,0 +1,30 @@
+meta {
+  name: Chat del guía turístico
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/guide/chat
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "message": "¿Qué casonas puedo visitar en una hora?",
+    "language": "es"
+  }
+}
+
+tests {
+  test("HTTP 200 y fuentes citadas", function() {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().data).to.have.property("reply");
+    expect(res.getBody().data).to.have.property("sources");
+  });
+}

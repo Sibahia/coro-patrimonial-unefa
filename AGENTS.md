@@ -1,261 +1,152 @@
-# AGENTS.md — Protocolo Estándar y Guía de Arquitectura Multi-Agente
+# AGENTS.md · Protocolo de trabajo del proyecto Coro Patrimonial Inteligente
 
-Este documento es la **Guía Maestra y Estándar de Desarrollo** para cualquier Agente de Inteligencia Artificial (OpenCode, Claude, etc.) o estudiante/desarrollador que trabaje en este ecosistema. Define la arquitectura base, buenas prácticas de código, la organización de sub-agentes, el uso de habilidades (`/skills`), persistencia de memoria (`/memory`) y el flujo de despliegue generalizable para proyectos Full Stack y Móviles.
+Este documento es la guía maestra para agentes de IA y desarrolladores que trabajen en **prj16 · Coro Patrimonial Inteligente (FalconnSync)**. Define arquitectura, convenciones, flujo de trabajo, memoria persistente y empaquetado de entrega.
 
 ---
 
-## 1. ESTRUCTURA DE CARPETAS DEL ECOSISTEMA Y SUB-AGENTES
+## 1. Contexto del proyecto
 
-Todo proyecto debe organizarse en la raíz siguiendo esta jerarquía modular para garantizar el aislamiento de responsabilidades y el aprendizaje continuo:
+- **Dominio**: patrimonio cultural del Centro Histórico de Coro (UNESCO), Venezuela.
+- **Producto**: plataforma web con mapa, casonas, recorridos, reportes ciudadanos y guía turístico con IA.
+- **Entrega**: `prj16-coro-patrimonial-ia/` con `backend/` en la raíz del paquete (no `projects/backend`).
+- **Puerto**: `18516`. **Base de datos**: `db_prj16_coro_patrimonial`.
+
+La revisión académica y este protocolo prevalecen sobre cualquier layout heredado de `docs/insumos/`.
+
+---
+
+## 2. Estructura obligatoria
 
 ```text
-/ (Raíz del proyecto)
-├── AGENTS.md                   # Instrucciones maestras generales y protocolo global
-├── /context/                   # Contexto de negocio y especificaciones
-│   ├── system_context.md       # Descripción general, público objetivo y problemas que resuelve
-│   ├── business_rules.md       # Reglas de negocio y flujos funcionales
-│   └── api_contracts.md        # Definición de endpoints REST y eventos WebSocket
-├── /skills/                    # Habilidades y guías metodológicas de ejecución ("Saber Hacer")
-│   ├── UI_UX_Design_System.md        # Diseño, fuentes, paletas adaptativas, Bootstrap 5.3+
-│   ├── Backend_Architecture_CRUD.md  # Creación de APIs, Mongoose Schemas, Express 5 ESM
-│   ├── Frontend_Angular22_Skills.md  # Componentes Standalone, Signals, Control Flow (@if/@for)
-│   ├── Mobile_Kotlin_Android.md      # Vistas Native Kotlin, Retrofit, APK version.json
-│   ├── Validations_Security.md       # Validaciones V/E, RUT chileno, emails, uploads, JWT
-│   ├── Testing_Deployment_Skills.md  # Pruebas, SSH en Ubuntu, respaldos y PM2
-│   ├── MCP_External_Connectors.md    # Model Context Protocol: Email, Telegram, Webhooks
-│   ├── Authentication_Security_Skill.md # Autenticación JWT, Refresh Tokens, Bcrypt, Login Web/Móvil
-│   └── Error_Handling_Human_UX_Skill.md # Manejo global de errores legibles en Backend, SPA y Kotlin
-├── /memory/                    # Memoria persistente y aprendizaje del sistema
-│   ├── architecture_decisions.md # Historial de decisiones de diseño
-│   └── error_solutions.md      # Registro de errores, soluciones y parches aplicados
-└── /projects/                  # Espacio de trabajo (Código Fuente)
-    ├── /backend                # API REST + Sockets (Node.js 26 ESM + Express 5)
-    ├── /frontend               # Aplicación Web (Angular 22+ Standalone + Signals)
-    └── /mobile                 # Aplicación Móvil (Android Studio + Kotlin Nativo)
+/
+├── AGENTS.md
+├── MEMORY.md
+├── README.md
+├── opencode.json
+├── .opencode/
+├── context/            # system_context, business_rules, api_contracts
+├── infra-docs/         # documentación técnica numerada
+├── memory/             # architecture, backend, frontend, error_solutions
+├── docs/               # documento académico, requerimientos, insumos, evidencias
+├── backend/
+│   ├── api/<módulo>/{model,controller,routes}.js
+│   ├── bin/server.js
+│   ├── databases/
+│   ├── helpers/
+│   ├── middlewares/
+│   ├── scripts/{seeders,local-api-server.js}
+│   ├── validators/
+│   ├── tests/
+│   ├── uploads/
+│   └── public/         # build de Angular
+├── frontend/           # Angular 22 Standalone + Signals
+└── mobile/             # Kotlin
 ```
 
 ---
 
-## 2. ARQUITECTURA TÉCNICA REUTILIZABLE
+## 3. Reglas de arquitectura
 
-### A. Backend (`/projects/backend`)
-* **Entorno de Ejecución:** Node.js 26+ (ES Modules mediante `"type": "module"` en `package.json`).
-* **Framework Web:** Express 5.x con arquitectura modular basada en `/api/<modulo>/`.
-* **Base de Datos & ODM:** MongoDB con Mongoose (Modelado de datos flexible NoSQL).
-* **Autenticación & Seguridad:** JSON Web Tokens (JWT), encriptación con `bcrypt`, `cors`, `helmet` y limitación de tasa (`express-rate-limit`).
-* **Comunicación en Tiempo Real:** Socket.IO para eventos bidireccionales.
-* **Procesamiento de Archivos:** `express-fileupload` hacia la estructura de carpetas configurada en `/uploads/`.
+### Backend
+- Node.js **26+** con `"type": "module"` y `engines.node >= 26`.
+- Express **5**, rutas modulares montadas en `/api/<módulo>`.
+- **Zod** es el único validador de entrada (`middlewares/validate.js`). No usar `express-validator`.
+- Mongoose: cada esquema declara `timestamps: true` e índices explícitos.
+- Todo modelo incluye `status: Boolean` (default `true`) para borrado lógico.
+  - `publicationStatus` solo en `PointOfInterest`, `HeritageHouse`, `TourRoute`.
+  - `reportStatus` solo en `CitizenReport`.
+- CRUD genérico en `helpers/crud.js`: lectura pública solo de `status: true` y `publicationStatus: 'published'`; las mutaciones exigen JWT y rol.
+- Los endpoints públicos de detalle aceptan **ObjectId o slug**; las mutaciones exigen ObjectId.
+- Respuestas con envelope `{ ok, data }` y errores legibles `{ ok: false, error: { code, message, details? } }`.
+- El guía funciona sin proveedor externo; `GUIDE_LLM_API_KEY` es opcional y nunca obligatorio.
 
-### B. Frontend (`/projects/frontend`)
-* **Framework:** Angular 22+.
-* **Patrón de Diseño:** Componentes Independientes (`standalone: true`), inyección de dependencias con `inject()`, reactividad fina con Angular Signals (`signal()`, `computed()`).
-* **Estilos y UX:** Bootstrap 5.3+, iconos modernos (Bootstrap Icons / Lucide), interfaz limpia, adaptable y accesible.
-* **Destino de Build:** Los estáticos compilados en producción se copian a `/projects/backend/public/`.
-
-### C. Móvil (`/projects/mobile`)
-* **Lenguaje & Entorno:** Kotlin Nativo en Android Studio (Patrón MVVM).
-* **Integración API:** Retrofit / OkHttp + Corrutinas.
-* **Distribución de Actualizaciones:** Los instaladores generados se publican en `/uploads/apks/` acompañados del manifiesto `version.json`.
+### Frontend
+- Angular **22** Standalone, `inject()`, Signals (`signal`, `computed`), control flow `@if/@for`.
+- Rutas lazy con `loadComponent`; guards funcionales.
+- `AuthService` con signals; interceptor con refresh de token y encolado de reintentos.
+- `CatalogService` centraliza el CRUD tipado; los componentes no llaman `HttpClient` directo salvo servicios.
+- Errores siempre traducidos a mensajes legibles en toasts.
+- Diseño: paleta terracota/ocre/crema, tipografía display serif (Fraunces) + Inter, tarjetas editoriales, mapa Leaflet con pines `divIcon`.
 
 ---
 
-## 3. ARQUITECTURA BASE DEL BACKEND (`/projects/backend`)
+## 4. Flujo PLAN → BUILD
 
-Estructura modular reutilizable por cualquier dominio de software:
+1. **PLAN**: leer `context/` y la skill correspondiente en `skills/` antes de proponer código.
+2. **BUILD**: aplicar patrones del proyecto, sin introducir dependencias nuevas sin justificar.
+3. **VERIFY**: ejecutar pruebas backend, build frontend y health check.
+4. **MEMORY**: registrar decisiones en `memory/` y errores/soluciones en `memory/error_solutions.md`.
 
-```text
-/projects/backend
-├── /api                        # Módulos del dominio (Controladores, Rutas, Modelos)
-│   ├── /auth                   # Autenticación y gestión de tokens
-│   ├── /users                  # Usuarios y roles
-│   ├── /uploads                # Gestión y entrega de archivos
-│   └── /<modulo_dinamico>      # Módulos específicos del proyecto
-├── /assets                     # Plantillas, logotipos y recursos estáticos del servidor
-├── /bin                        # Servidor HTTP y sockets
-│   └── server.js               # Clase plantilla WebServer
-├── /databases                  # Conexión a bases de datos (MongoDB/Mongoose)
-├── /helpers                    # Funciones utilitarias y validadores
-├── /logs                       # Archivos de registro de eventos
-├── /microservices              # Conectores externos, MCP y tiempo real
-├── /middlewares                # Middlewares (Auth JWT, CORS, Rate Limit)
-├── /public                     # Servidor de archivos estáticos (Frontend SPA)
-├── /scripts                    # Tareas automatizadas y mantenimiento
-├── /seeders                    # Datos de prueba iniciales
-├── /uploads                    # Almacenamiento dinámico de archivos
-│   ├── /images
-│   ├── /documents
-│   └── /apks                   # Instaladores móviles y manifiesto version.json
-├── .env.example                # Plantilla de variables de entorno sin datos sensibles
-├── ecosystem.config.cjs        # Plantilla genérica para PM2
-├── index.js                    # Punto de entrada principal
-└── package.json
+Skills relevantes: `Backend_Architecture_CRUD.md`, `Frontend_Angular22_Skills.md`, `Authentication_Security_Skill.md`, `Error_Handling_Human_UX_Skill.md`, `Testing_Deployment_Skills.md`, `UI_UX_Design_System.md`.
+
+---
+
+## 5. Comandos de verificación
+
+```powershell
+# Backend
+cd backend
+npm test
+npm run test:coverage
+
+# Frontend
+cd frontend
+npm run build
+npm test
+
+# Entrega
+npm run package
+```
+
+Con `fnm` en Windows:
+
+```powershell
+fnm exec --using=26 -- node "C:\Program Files\nodejs\node_modules\npm\bin\npm-cli.js" test
 ```
 
 ---
 
-## 4. PLANTILLAS BASE DE CONFIGURACIÓN
+## 6. Memoria persistente
 
-### A. Configuración de PM2 (`ecosystem.config.cjs`)
-```javascript
-module.exports = {
-  apps: [{
-    name: process.env.APP_NAME || 'app-template',
-    script: './index.js',
-    cwd: __dirname,
-    watch: false,
-    max_memory_restart: '1000M',
-    exec_mode: 'fork',
-    instances: 1,
-    env: {
-      NODE_ENV: 'development',
-      PORT: process.env.PORT || 3500
-    },
-    env_production: {
-      NODE_ENV: 'production',
-      PORT: process.env.PORT || 3500
-    },
-    autorestart: true,
-    max_restarts: 10,
-    error_file: 'logs/err.log',
-    out_file: 'logs/out.log',
-    merge_logs: true,
-    log_date_format: 'YYYY-MM-DD HH:mm:ss Z'
-  }],
-};
-```
+Es obligatorio actualizar:
 
-### B. Patrón Estándar de la Clase `WebServer` (`bin/server.js`)
-```javascript
-import express from 'express';
-import http from 'http';
-import { Server as SocketIOServer } from 'socket.io';
-import path from 'path';
-import cors from 'cors';
-import helmet from 'helmet';
-import fileUpload from 'express-fileupload';
-import { fileURLToPath } from 'url';
-import { dirname } from 'path';
+- `MEMORY.md` — índice y estado actual.
+- `memory/backend.md` — decisiones de modelos, CRUD, guía, seguridad.
+- `memory/frontend.md` — decisiones de UI, rutas, servicios, estilos.
+- `memory/error_solutions.md` — cada bug relevante con síntoma, causa y solución.
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-
-class WebServer {
-  constructor() {
-    this.app = express();
-    this.server = http.createServer(this.app);
-    this.io = new SocketIOServer(this.server, {
-      cors: { origin: true, credentials: true },
-      path: '/socket.io'
-    });
-
-    this.app.set('io', this.io);
-    this.app.set('trust proxy', 1);
-
-    this.database();
-    this.middlewares();
-    this.routes();
-    this.publics();
-  }
-
-  database() {
-    // Invocación a la conexión de MongoDB u otra base de datos
-  }
-
-  middlewares() {
-    this.app.use(helmet({ contentSecurityPolicy: false }));
-    this.app.use(cors({ origin: true, credentials: true }));
-    this.app.use(express.json({ limit: '10mb' }));
-    this.app.use(express.urlencoded({ extended: true, limit: '10mb' }));
-    this.app.use(fileUpload({ useTempFiles: true, tempFileDir: '/tmp/', createParentPath: true }));
-  }
-
-  routes() {
-    // Registro dinámico de enrutadores del proyecto
-  }
-
-  publics() {
-    const publicPath = path.join(__dirname, '../public');
-    this.app.use(express.static(publicPath));
-    this.app.get('/*path', (req, res) => {
-      res.sendFile(path.resolve(publicPath, 'index.html'));
-    });
-  }
-
-  listen() {
-    const port = process.env.PORT || 3500;
-    this.server.listen(port, () => {
-      console.log(`Servidor ejecutándose en el puerto ${port}`);
-    });
-  }
-}
-
-export default WebServer;
-```
+Una decisión sin registro se considera incompleta.
 
 ---
 
-## 5. SUB-AGENTE DE DESPLIEGUE Y PROTOCOLO DE PRODUCCIÓN
+## 7. Seguridad
 
-El proceso de despliegue se gestiona como un **Sub-Agente de DevOps** desacoplado:
-
-1. **Validación Local:** Ejecución de pruebas y verificación de código en entorno local (`NODE_ENV=development`).
-2. **Respaldo Preventivo (Cero Pérdida de Datos):** Antes de actualizar cualquier servidor remoto, ejecutar la rutina de respaldo automatizada:
-   ```bash
-   FECHA=$(date +%Y%m%d_%H%M%S)
-   DIR_BACKUP="${PATH_BACKUPS}/${PROJECT_NAME}_${FECHA}"
-   mkdir -p "${DIR_BACKUP}"
-   cp -r "${PATH_TARGET}" "${DIR_BACKUP}/source"
-   mongodump --uri="${MONGO_URI}" --out="${DIR_BACKUP}/mongodb_dump"
-   ```
-3. **Construcción del Frontend:** Compilar el proyecto de Angular para producción (`ng build`) y enviar los estáticos a `/projects/backend/public/`.
-4. **Sincronización Remota:** Transferir cambios mediante SSH/rsync excluyendo `.env`, `node_modules` y la carpeta `/uploads`.
-5. **Reinicio de Procesos con PM2:** Acceder al servidor y recargar el servicio:
-   ```bash
-   pm2 reload ecosystem.config.cjs --env production
-   ```
+- JWT de acceso corto + refresh token rotativo en cookie httpOnly.
+- Contraseñas con bcryptjs; nunca se devuelve `passwordHash`.
+- `helmet`, CORS con lista blanca y rate limit en `/api`.
+- Validación Zod en body y params.
+- Uploads con extensión y tamaño controlados; nombres aleatorios.
+- `.env` jamás se versiona; `.env.example` documenta las variables.
 
 ---
 
-## 6. GESTIÓN Y VERSIONADO DE APLICACIONES MÓVILES (APK)
+## 8. Empaquetado de entrega
 
-Cada compilación nativa en Kotlin debe actualizar el manifiesto `/uploads/apks/version.json`:
+`npm run package` en la raíz:
 
-```json
-{
-  "appName": "NombreApp",
-  "packageName": "com.ejemplo.app",
-  "latestVersion": "1.0.0",
-  "versionCode": 100,
-  "releaseDate": "YYYY-MM-DD",
-  "apkUrl": "/uploads/apks/app-release-1.0.0.apk",
-  "mandatoryUpdate": false,
-  "changelog": [
-    "Mejoras de rendimiento",
-    "Corrección de errores menores"
-  ]
-}
-```
+1. Limpia `dist-entrega/`.
+2. Copia el proyecto a `dist-entrega/prj16-coro-patrimonial-ia/`.
+3. Excluye `node_modules`, `.env`, `.git`, `dist`, `coverage`, logs y uploads dinámicos.
+4. Genera `prj16-coro-patrimonial-ia.zip`.
+5. Verifica que `backend/` esté en la raíz del paquete.
+
+Nunca se debe entregar `projects/backend` ni un ZIP con una carpeta intermedia adicional.
 
 ---
 
-## 7. REGLAS DE USO DE CARPETAS Y SKILLS (`/context`, `/skills`, `/memory`)
+## 9. Convenciones
 
-Todo Agente de IA (OpenCode, Claude, etc.) o desarrollador DEBE seguir estas reglas operativas:
-
-1. **Modo PLAN (Consulta OBLIGATORIA de Skills):**  
-   Antes de generar código, planificar una tarea o responder a un prompt, la IA **debe leer obligatoriamente**:
-   * Los archivos de contexto en `/context/` para entender las reglas de negocio específicas del proyecto.
-   * La **Skill correspondiente** en `/skills/` según la tarea requerida (ej. `Authentication_Security_Skill.md`, `Backend_Architecture_CRUD.md`, `MCP_External_Connectors.md`).
-
-2. **Modo BUILD (Ejecución de Código):**  
-   Al escribir código, se deben aplicar estrictamente los estándares, patrones de diseño y normas descritas en `/skills/`:
-   - **Autenticación:** Aplicar `bcrypt`, persistencia de tokens seguros y Login adaptativo.
-   - **Gestión de Errores:** Interceptar todas las fallas en backend y envolverlas en mensajes legibles con sugerencias para el usuario antes de mostrarlos en Toast (Angular) o Snackbar (Android).
-
----
-
-## 8. REGISTRO PERSISTENTE DE MEMORIA (`/memory/`)
-
-Es **obligación** de la IA o del equipo actualizar la memoria cuando ocurra alguno de los siguientes eventos:
-1. **Decisión de Arquitectura:** Registrar en `memory/architecture_decisions.md`.
-2. **Solución a Bugs / Parches:** Registrar en `memory/error_solutions.md`.
+- Código e identificadores en inglés; UI y documentación en español.
+- Nombres de archivos backend en `kebab-case` para módulos y `camelCase` para helpers.
+- Componentes Angular con sufijo `.component.ts`; servicios `.service.ts`.
+- Commits claros en español, en imperativo.

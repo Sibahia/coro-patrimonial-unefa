@@ -1,0 +1,14 @@
+{
+  "name": "prj16-coro-patrimonial-ia",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Coro Patrimonial Inteligente · plataforma de interpretación patrimonial con guía turístico IA",
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "package": "node scripts/package.mjs",
+    "verify": "npm --prefix backend test && npm --prefix frontend run build"
+  }
+}

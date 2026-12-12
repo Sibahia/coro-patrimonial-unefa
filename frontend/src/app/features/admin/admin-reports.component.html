@@ -1,0 +1,124 @@
+<div class="filter-bar admin-filter">
+  <div class="search-bar search-bar-sm">
+    <i class="bi bi-search" aria-hidden="true"></i>
+    <input
+      type="search"
+      placeholder="Buscar reporte por título o descripción…"
+      aria-label="Buscar reportes"
+      [value]="search()"
+      (input)="search.set($any($event.target).value)"
+      (keydown.enter)="load()"
+    />
+    <button type="button" class="btn btn-primary btn-sm" (click)="load()">Buscar</button>
+  </div>
+</div>
+
+<div class="category-scroll">
+  <button type="button" class="chip" [class.is-active]="filter() === 'all'" (click)="setFilter('all')">Todos</button>
+  @for (item of statuses; track item.value) {
+    <button type="button" class="chip" [class.is-active]="filter() === item.value" (click)="setFilter(item.value)">
+      {{ item.label }}
+    </button>
+  }
+</div>
+
+@if (loading()) {
+  @for (item of [1, 2, 3]; track item) {
+    <div class="skeleton list-skeleton"></div>
+  }
+} @else if (!reports().length) {
+  <div class="empty-state compact-empty">
+    <i class="bi bi-clipboard-check"></i>
+    <h2>Sin reportes en este estado</h2>
+    <p>Cuando la ciudadanía envíe incidencias aparecerán aquí.</p>
+  </div>
+} @else {
+  <div class="admin-report-list">
+    @for (report of reports(); track report._id) {
+      <article class="admin-report-card">
+        <div class="admin-report-main">
+          <div class="report-card-head">
+            <span class="report-icon"><i class="bi" [class]="reportCategory(report.category).icon"></i></span>
+            <div>
+              <p class="card-kicker">
+                {{ reportCategory(report.category).label }} · {{ formatDate(report.createdAt) }} ·
+                Prioridad {{ priorityLabel(report.priority) }}
+              </p>
+              <h2>{{ report.title }}</h2>
+            </div>
+            <span class="status-badge" [class]="statusClass(report.reportStatus)">
+              {{ reportStatusLabel(report.reportStatus) }}
+            </span>
+          </div>
+          <p>{{ report.description }}</p>
+          <div class="admin-report-meta">
+            @if (report.location?.address) {
+              <span><i class="bi bi-geo-alt"></i> {{ report.location?.address }}</span>
+            }
+            @if (report.reporter?.name || report.reporter?.email) {
+              <span><i class="bi bi-person"></i> {{ report.reporter?.name }} {{ report.reporter?.email }}</span>
+            }
+            @if (report.resolutionNotes) {
+              <span><i class="bi bi-check2-circle"></i> {{ report.resolutionNotes }}</span>
+            }
+          </div>
+        </div>
+        <div class="admin-report-actions">
+          <button type="button" class="btn btn-outline btn-sm" (click)="manage(report)">
+            <i class="bi bi-pencil-square"></i> Gestionar
+          </button>
+          <button type="button" class="icon-button danger" title="Eliminar reporte" (click)="remove(report)">
+            <i class="bi bi-trash3"></i>
+          </button>
+        </div>
+      </article>
+    }
+  </div>
+}
+
+@if (editing(); as report) {
+  <div class="drawer-backdrop" (click)="closeManage()" aria-hidden="true"></div>
+  <aside class="editor-drawer narrow-drawer" role="dialog" aria-modal="true" aria-label="Gestionar reporte">
+    <header class="drawer-head">
+      <div>
+        <p class="eyebrow">Seguimiento</p>
+        <h2>{{ report.title }}</h2>
+      </div>
+      <button type="button" class="icon-button" aria-label="Cerrar" (click)="closeManage()">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </header>
+
+    <form class="drawer-body form-stack" (submit)="saveStatus(); $event.preventDefault()">
+      <p class="muted-small">{{ report.description }}</p>
+
+      <label class="field">
+        <span>Estado del reporte</span>
+        <select name="status" [(ngModel)]="status">
+          @for (item of statuses; track item.value) {
+            <option [value]="item.value">{{ item.label }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="field">
+        <span>Notas de resolución</span>
+        <textarea
+          name="notes"
+          rows="5"
+          maxlength="2000"
+          placeholder="Acciones realizadas, institución contactada, fecha de cierre…"
+          [(ngModel)]="notes"
+        ></textarea>
+      </label>
+
+      <div class="drawer-actions">
+        <button type="button" class="btn btn-outline" (click)="closeManage()">Cancelar</button>
+        <button type="submit" class="btn btn-primary" [disabled]="saving()">
+          <i class="bi bi-check2"></i>
+          {{ saving() ? 'Guardando…' : 'Guardar seguimiento' }}
+        </button>
+      </div>
+    </form>
+  </aside>
+}

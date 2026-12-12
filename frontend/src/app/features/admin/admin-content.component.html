@@ -1,0 +1,330 @@
+<div class="content-toolbar">
+  <div class="entity-tabs" role="group" aria-label="Tipo de contenido">
+    <button type="button" [class.is-active]="entity() === 'poi'" (click)="setEntity('poi')">
+      <i class="bi bi-geo-alt"></i> Lugares
+    </button>
+    <button type="button" [class.is-active]="entity() === 'house'" (click)="setEntity('house')">
+      <i class="bi bi-house-heart"></i> Casonas
+    </button>
+    <button type="button" [class.is-active]="entity() === 'route'" (click)="setEntity('route')">
+      <i class="bi bi-signpost-split"></i> Recorridos
+    </button>
+  </div>
+
+  <button type="button" class="btn btn-primary" (click)="startCreate()">
+    <i class="bi bi-plus-lg"></i>
+    Nuevo {{ entity() === 'poi' ? 'lugar' : entity() === 'house' ? 'casona' : 'recorrido' }}
+  </button>
+</div>
+
+<div class="filter-bar admin-filter">
+  <div class="search-bar search-bar-sm">
+    <i class="bi bi-search" aria-hidden="true"></i>
+    <input
+      type="search"
+      placeholder="Buscar en el catálogo…"
+      aria-label="Buscar contenido"
+      [value]="search()"
+      (input)="search.set($any($event.target).value)"
+      (keydown.enter)="applyFilters()"
+    />
+    <button type="button" class="btn btn-primary btn-sm" (click)="applyFilters()">Buscar</button>
+  </div>
+
+  <div class="admin-filter-group">
+    <select
+      class="compact-select"
+      [ngModel]="publicationFilter()"
+      (ngModelChange)="publicationFilter.set($event); applyFilters()"
+      aria-label="Filtrar por publicación"
+    >
+      <option value="all">Todos los estados</option>
+      <option value="published">Publicados</option>
+      <option value="draft">Borradores</option>
+      <option value="archived">Archivados</option>
+    </select>
+
+    @if (auth.isAdmin()) {
+      <label class="check-inline">
+        <input
+          type="checkbox"
+          [ngModel]="includeDeleted()"
+          (ngModelChange)="includeDeleted.set($event); applyFilters()"
+        />
+        Ver papelera
+      </label>
+    }
+  </div>
+</div>
+
+@if (loading()) {
+  @for (item of [1, 2, 3, 4]; track item) {
+    <div class="skeleton list-skeleton"></div>
+  }
+} @else if (!items().length) {
+  <div class="empty-state compact-empty">
+    <i class="bi bi-collection"></i>
+    <h2>No hay registros</h2>
+    <p>Crea el primero con el botón “Nuevo”.</p>
+  </div>
+} @else {
+  <div class="admin-table">
+    <div class="admin-table-head">
+      <span>Nombre</span>
+      <span>Detalle</span>
+      <span>Publicación</span>
+      <span>Estado</span>
+      <span class="align-right">Acciones</span>
+    </div>
+
+    @for (item of items(); track item._id) {
+      <div class="admin-row" [class.is-deleted]="isDeleted(item)">
+        <div class="admin-name">
+          <strong>{{ item.name }}</strong>
+          <small>{{ rowKicker(item) }}</small>
+        </div>
+        <div class="admin-detail">
+          {{ rowDescription(item) }}
+        </div>
+        <div>
+          <span class="pub-badge" [class.pub-published]="item.publicationStatus === 'published'">
+            {{ publicationLabel(item.publicationStatus) }}
+          </span>
+          @if (item.isFeatured) {
+            <span class="featured-badge"><i class="bi bi-star-fill"></i></span>
+          }
+        </div>
+        <div>
+          <span class="status-badge" [class.status-resolved]="!isDeleted(item)" [class.status-rejected]="isDeleted(item)">
+            {{ isDeleted(item) ? 'Eliminado' : 'Activo' }}
+          </span>
+        </div>
+        <div class="admin-actions">
+          @if (isDeleted(item)) {
+            @if (auth.isAdmin()) {
+              <button type="button" class="icon-button" title="Restaurar" (click)="restore(item)">
+                <i class="bi bi-arrow-counterclockwise"></i>
+              </button>
+            }
+          } @else {
+            <button type="button" class="icon-button" title="Editar" (click)="startEdit(item)">
+              <i class="bi bi-pencil"></i>
+            </button>
+            <button type="button" class="icon-button danger" title="Eliminar" (click)="remove(item)">
+              <i class="bi bi-trash3"></i>
+            </button>
+          }
+        </div>
+      </div>
+    }
+  </div>
+}
+
+@if (editorOpen()) {
+  <div class="drawer-backdrop" (click)="closeEditor()" aria-hidden="true"></div>
+  <aside class="editor-drawer" role="dialog" aria-modal="true" aria-label="Editor de contenido">
+    <header class="drawer-head">
+      <div>
+        <p class="eyebrow">{{ editingId() ? 'Editar ficha' : 'Nueva ficha' }}</p>
+        <h2>{{ entity() === 'poi' ? 'Punto de interés' : entity() === 'house' ? 'Casona patrimonial' : 'Recorrido' }}</h2>
+      </div>
+      <button type="button" class="icon-button" aria-label="Cerrar editor" (click)="closeEditor()">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </header>
+
+    <form class="drawer-body form-stack" (submit)="save(); $event.preventDefault()">
+      <label class="field">
+        <span>Nombre *</span>
+        <input type="text" name="name" [(ngModel)]="form.name" maxlength="180" required />
+      </label>
+
+      @if (entity() === 'house') {
+        <div class="coord-grid">
+          <label class="field">
+            <span>Código *</span>
+            <input type="text" name="code" [(ngModel)]="form.code" maxlength="60" placeholder="CAS-005" required />
+          </label>
+          <label class="field">
+            <span>Valor patrimonial</span>
+            <select name="heritageLevel" [(ngModel)]="form.heritageLevel">
+              <option value="national">Nacional</option>
+              <option value="regional">Regional</option>
+              <option value="local">Local</option>
+            </select>
+          </label>
+        </div>
+        <label class="field">
+          <span>Estilo arquitectónico</span>
+          <input type="text" name="architecturalStyle" [(ngModel)]="form.architecturalStyle" maxlength="120" />
+        </label>
+      }
+
+      @if (entity() === 'poi') {
+        <label class="field">
+          <span>Categoría *</span>
+          <select name="category" [(ngModel)]="form.category">
+            @for (item of categories; track item.value) {
+              <option [value]="item.value">{{ item.label }}</option>
+            }
+          </select>
+        </label>
+      }
+
+      @if (entity() === 'route') {
+        <div class="coord-grid">
+          <label class="field">
+            <span>Tema</span>
+            <select name="theme" [(ngModel)]="form.theme">
+              @for (item of themes; track item.value) {
+                <option [value]="item.value">{{ item.label }}</option>
+              }
+            </select>
+          </label>
+          <label class="field">
+            <span>Dificultad</span>
+            <select name="difficulty" [(ngModel)]="form.difficulty">
+              <option value="easy">Fácil</option>
+              <option value="moderate">Moderada</option>
+              <option value="demanding">Exigente</option>
+            </select>
+          </label>
+        </div>
+        <div class="coord-grid">
+          <label class="field">
+            <span>Duración (min)</span>
+            <input type="number" name="durationMinutes" [(ngModel)]="form.durationMinutes" min="1" max="1440" />
+          </label>
+          <label class="field">
+            <span>Distancia (m)</span>
+            <input type="number" name="distanceMeters" [(ngModel)]="form.distanceMeters" min="0" />
+          </label>
+        </div>
+      }
+
+      <label class="field">
+        <span>Descripción breve</span>
+        <textarea name="shortDescription" rows="2" maxlength="280" [(ngModel)]="form.shortDescription"></textarea>
+      </label>
+
+      <label class="field">
+        <span>Descripción completa</span>
+        <textarea name="description" rows="4" [(ngModel)]="form.description"></textarea>
+      </label>
+
+      @if (entity() !== 'route') {
+        <label class="field">
+          <span>Historia</span>
+          <textarea name="history" rows="4" [(ngModel)]="form.history"></textarea>
+        </label>
+      }
+
+      @if (entity() === 'house') {
+        <label class="field">
+          <span>Historia de propietarios</span>
+          <textarea name="ownersHistory" rows="3" [(ngModel)]="form.ownersHistory"></textarea>
+        </label>
+      }
+
+      <label class="field">
+        <span>Dirección</span>
+        <input type="text" name="address" [(ngModel)]="form.address" maxlength="220" />
+      </label>
+
+      <div class="coord-grid">
+        <label class="field">
+          <span>Latitud</span>
+          <input type="number" step="0.000001" name="latitude" [(ngModel)]="form.latitude" placeholder="11.4055" />
+        </label>
+        <label class="field">
+          <span>Longitud</span>
+          <input type="number" step="0.000001" name="longitude" [(ngModel)]="form.longitude" placeholder="-69.6770" />
+        </label>
+      </div>
+
+      <label class="field">
+        <span>Etiquetas (separadas por coma)</span>
+        <input type="text" name="tags" [(ngModel)]="form.tags" placeholder="casona, historia, fotografía" />
+      </label>
+
+      @if (entity() === 'route') {
+        <div class="field">
+          <span>Paradas del recorrido (mínimo 2 para publicar)</span>
+
+          @if (selectedStops.length) {
+            <div class="selected-stops">
+              @for (key of selectedStops; track key; let index = $index) {
+                <div class="selected-stop">
+                  <span class="stop-order">{{ index + 1 }}</span>
+                  <span>{{ stopLabel(key) }}</span>
+                  <span class="stop-controls">
+                    <button type="button" (click)="moveStop(key, -1)" aria-label="Subir parada"><i class="bi bi-arrow-up"></i></button>
+                    <button type="button" (click)="moveStop(key, 1)" aria-label="Bajar parada"><i class="bi bi-arrow-down"></i></button>
+                    <button type="button" (click)="toggleStop(key)" aria-label="Quitar parada"><i class="bi bi-x-lg"></i></button>
+                  </span>
+                </div>
+              }
+            </div>
+          } @else {
+            <p class="muted-small">Selecciona lugares o casonas para armar la ruta.</p>
+          }
+
+          <details class="stop-picker">
+            <summary>Agregar parada del catálogo</summary>
+            <div class="stop-picker-groups">
+              <div>
+                <strong>Lugares</strong>
+                @for (point of points(); track point._id) {
+                  <label>
+                    <input
+                      type="checkbox"
+                      [checked]="selectedStops.includes('poi:' + point._id)"
+                      (change)="toggleStop('poi:' + point._id)"
+                    />
+                    {{ point.name }}
+                  </label>
+                }
+              </div>
+              <div>
+                <strong>Casonas</strong>
+                @for (house of houses(); track house._id) {
+                  <label>
+                    <input
+                      type="checkbox"
+                      [checked]="selectedStops.includes('house:' + house._id)"
+                      (change)="toggleStop('house:' + house._id)"
+                    />
+                    {{ house.name }}
+                  </label>
+                }
+              </div>
+            </div>
+          </details>
+        </div>
+      }
+
+      <div class="coord-grid">
+        <label class="field">
+          <span>Estado de publicación</span>
+          <select name="publicationStatus" [(ngModel)]="form.publicationStatus">
+            <option value="draft">Borrador</option>
+            <option value="published">Publicado</option>
+            <option value="archived">Archivado</option>
+          </select>
+        </label>
+        <label class="check-inline self-end">
+          <input type="checkbox" name="isFeatured" [(ngModel)]="form.isFeatured" />
+          Destacar en portada
+        </label>
+      </div>
+
+      <div class="drawer-actions">
+        <button type="button" class="btn btn-outline" (click)="closeEditor()">Cancelar</button>
+        <button type="submit" class="btn btn-primary" [disabled]="saving()">
+          <i class="bi bi-check2"></i>
+          {{ saving() ? 'Guardando…' : 'Guardar ficha' }}
+        </button>
+      </div>
+    </form>
+  </aside>
+}

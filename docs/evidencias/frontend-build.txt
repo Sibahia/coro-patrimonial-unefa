@@ -1,0 +1,34 @@
+
+> prj16-coro-patrimonial-ia-frontend@2.0.0 build
+> ng build
+
+ÔØ» Building...
+Ô£ö Building...
+Initial chunk files | Names                  |  Raw size | Estimated transfer size
+styles-VORILKQ4.css | styles                 | 379.61 kB |                43.46 kB
+main-EIYLEDU6.js    | main                   | 287.99 kB |                77.44 kB
+
+                    | Initial total          | 667.61 kB |               120.89 kB
+
+Lazy chunk files    | Names                  |  Raw size | Estimated transfer size
+chunk-a68v97V_.js   | -                      | 153.20 kB |                39.17 kB
+chunk-hEIL0xPB.js   | admin-component        |  46.91 kB |                10.36 kB
+chunk-CIM7vTuE.js   | -                      |  46.19 kB |                 9.88 kB
+chunk-CzLDSh3J.js   | home-component         |  13.72 kB |                 4.60 kB
+chunk-DLuZgHTV.js   | reports-page-component |  11.16 kB |                 3.56 kB
+chunk-CuAKFlGB.js   | map-page-component     |   8.22 kB |                 2.82 kB
+chunk-pH1Y9kQJ.js   | guide-chat-component   |   8.05 kB |                 3.04 kB
+chunk-DnuP48al.js   | house-detail-component |   6.58 kB |                 2.42 kB
+chunk-Y_kwFzMQ.js   | route-detail-component |   6.18 kB |                 2.40 kB
+chunk-YusXR1p7.js   | poi-detail-component   |   6.12 kB |                 2.30 kB
+chunk-MCOnMaHf.js   | login-component        |   4.83 kB |                 1.92 kB
+chunk-Br4OQfKQ.js   | poi-list-component     |   4.55 kB |                 1.90 kB
+chunk-CYZiwOGk.js   | house-list-component   |   4.39 kB |                 1.86 kB
+chunk-B9A5boN6.js   | -                      |   4.27 kB |                 1.32 kB
+chunk-B_76nna2.js   | route-list-component   |   4.00 kB |                 1.75 kB
+...and 3 more lazy chunks files. Use "--verbose" to show all the files.
+
+Application bundle generation complete. [4.985 seconds] - 2026-12-12T13:29:13.699Z
+
+Output location: C:\Users\danie\Downloads\Daniel\Dev\Code\coro-patrimonial-unefa\backend\public
+

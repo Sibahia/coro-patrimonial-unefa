@@ -1,61 +1,66 @@
 # Planificación y riesgos
 
-Versión: 1.0 · Fecha: 2026-11-25 · Proyecto: Coro Patrimonial UNEFA
+**Proyecto:** prj16 · Coro Patrimonial Inteligente
+**Versión:** 2.0 · **Fecha:** 2026-12-12
 
-## 1. Objetivo del plan
+## 1. Fases
 
-Ordenar la ejecución del backend y la producción de evidencias hasta dejar los diez entregables de la rúbrica con artefacto verificable.
-
-## 2. WBS y cronograma
-
-| ID | Tarea | Responsable | Inicio | Fin | Estado |
-|---|---|---|---|---|---|
-| 1.1 | Fijar Node 26, `npm ci` y línea base de pruebas | Backend | 2026-11-25 | 2026-11-25 | ✅ Completado |
-| 1.2 | Ampliar suite a todos los módulos y medir cobertura | Backend / QA | 2026-11-25 | 2026-11-25 | ✅ Completado |
-| 1.3 | CI de backend en GitHub Actions | DevOps | 2026-11-25 | 2026-11-25 | ✅ Completado |
-| 2.1 | Requerimientos y casos de uso | Análisis | 2026-11-25 | 2026-11-25 | ✅ Completado |
-| 2.2 | Arquitectura y modelo de datos | Arquitectura | 2026-11-25 | 2026-11-25 | ✅ Completado |
-| 2.3 | Planificación y riesgos | Gestión | 2026-11-25 | 2026-11-25 | ✅ Completado |
-| 3.1 | Colección Postman y entornos | QA | 2026-11-25 | 2026-11-26 | 🔄 En curso |
-| 3.2 | Colección Bruno de apoyo local | QA | 2026-11-25 | 2026-11-26 | ⏳ Pendiente |
-| 4.1 | Despliegue y URL pública del backend (Render) | DevOps | 2026-11-26 | 2026-11-27 | 🔄 Blueprint listo, falta ejecutar |
-| 5.1 | Documento principal y estudio | Gestión | 2026-11-26 | 2026-11-27 | ✅ Completado |
-| 5.2 | Manual de instalación y matriz de evidencias | Documentación | 2026-11-25 | 2026-11-27 | 🔄 En curso |
-| 6.1 | PR, revisión y cierre de entregables | Todo el equipo | 2026-11-27 | 2026-11-28 | ⏳ Pendiente |
-
-## 3. Hitos
-
-| Hito | Fecha | Criterio |
+| Fase | Entregable | Estado |
 |---|---|---|
-| H1 — Backend estable | 2026-11-25 | 27 pruebas en verde con Node 26 y cobertura > 90 % |
-| H2 — Documentación base | 2026-11-25 | Requerimientos, arquitectura, plan y manual disponibles |
-| H3 — API documentada | 2026-11-26 | Colección Postman ejecutable en local y entornos definidos |
-| H4 — Backend en producción | 2026-11-27 | `GET /api/health` responde públicamente y se registra la URL |
-| H5 — Entrega | 2026-11-28 | Matriz con 10/10 entregables enlazados |
+| 1. Análisis | Contexto, reglas y contratos | Completado |
+| 2. Modelado | Ocho modelos con índices y borrado lógico | Completado |
+| 3. Backend | API REST, auth, guía, sockets, pruebas | Completado |
+| 4. Frontend | SPA, mapa, catálogo, reportes, admin | Completado |
+| 5. Verificación | Tests, build, health check, evidencias | Completado |
+| 6. Despliegue | PM2/Render y documentación | Preparado |
+| 7. Entrega | ZIP `prj16-coro-patrimonial-ia/` | Completado |
 
-## 4. Matriz de riesgos
+## 2. Cronograma resumido
 
-| ID | Riesgo | Prob. | Impacto | Mitigación | Responsable |
-|---|---|---|---|---|---|
-| R-01 | Desfase de versión de Node (local 24 vs exigido 26) | Alta | Alto | Instalar Node 26 con fnm, fijar `.nvmrc`/`engines` y ejecutar CI con Node 26 | Backend |
-| R-02 | Cambios sin commitear o PR rechazada | Media | Alto | Crear rama, PR con squash y revisión antes de fusionar | Todo el equipo |
-| R-03 | `mongodb-memory-server` no descarga el binario en CI | Media | Alto | Verificar primera ejecución en CI; cachear binario o permitir script de postinstalación | DevOps |
-| R-04 | Limitadores de tasa generan `429` en pruebas | Media | Medio | Mantener el volumen de peticiones de la suite bajo los límites y documentar el comportamiento | QA |
-| R-05 | Fuga de contenido no publicado por filtros de query | Baja | Crítico | Aplicar filtros públicos al final de listado y detalle; pruebas de regresión | Backend |
-| R-06 | Archivos huérfanos tras fallos de subida | Media | Medio | Limpieza de archivos recién guardados y `trackUpload` en pruebas | Backend |
-| R-07 | Ausencia de URL pública del backend | Media | Alto | Render elegido; `render.yaml` y guía listos. Ejecutar el Blueprint con credenciales de la cuenta y publicar health check en README y matriz | DevOps |
-| R-08 | La rúbrica no acepte Bruno como documentación de API | Media | Medio | Mantener Postman como referencia principal y Bruno solo como apoyo local | QA |
-| R-09 | Secretos expuestos en el repositorio público | Baja | Crítico | `.env` ignorado, `.env.example` sin valores reales y revisión de PR | DevOps |
-| R-10 | Pérdida de datos durante despliegue | Baja | Crítico | Respaldo previo con `mongodump` y copia de fuente según `AGENTS.md` | DevOps |
+```text
+Semana 1  Análisis y contexto
+Semana 2  Modelos y CRUD
+Semana 3  Auth, guía y reportes
+Semana 4  Frontend público
+Semana 5  Panel admin y estilos
+Semana 6  Pruebas, despliegue y entrega
+```
 
-## 5. Criterios de aceptación globales
+## 3. Matriz de riesgos
 
-- `npm test` y `npm run test:coverage` en verde con Node 26.
-- Cobertura de líneas ≥ 90 %.
-- Los diez entregables tienen archivo o URL enlazada en `docs/evidencias/matriz_entregables.md`.
-- Ningún secreto, `.env` o binario adicional versionado.
-- El despliegue responde `200` en `/api/health` y la colección Postman pasa contra esa URL.
+| ID | Riesgo | Prob. | Impacto | Mitigación |
+|---|---|---|---|---|
+| R-01 | Datos patrimoniales imprecisos | Media | Alto | Validación con IPC y fuentes citadas |
+| R-02 | Guía inventa lugares | Media | Alto | Contexto restringido a MongoDB y fuentes citadas |
+| R-03 | Pérdida de contenido por borrado físico | Baja | Alto | Borrado lógico y restauración |
+| R-04 | Falla de MongoDB | Media | Alto | Respaldos y MongoDB en memoria para pruebas |
+| R-05 | CORS mal configurado | Media | Medio | Lista blanca por entorno |
+| R-06 | Token robado | Baja | Alto | Refresh rotativo y revocación masiva |
+| R-07 | Uploads maliciosos | Baja | Alto | Validación de extensión, tamaño y nombres aleatorios |
+| R-08 | Build del frontend no se actualiza | Media | Medio | `outputPath` a `backend/public` y verificación en empaquetado |
+| R-09 | Paquete con `projects/` | Baja | Alto | Script de empaquetado valida la estructura |
+| R-10 | Proveedor LLM caído | Media | Bajo | Motor local determinista |
+| R-11 | Servicio gratuito suspende | Alta | Medio | Health check y plan de reactivación |
+| R-12 | Pérdida de imágenes en Render free | Alta | Medio | Documentar disco persistente/S3 |
 
-## 6. Seguimiento
+## 4. Supuestos
 
-El estado se actualiza en esta tabla y en `docs/evidencias/matriz_entregables.md` al cerrar cada hito. Las decisiones técnicas se registran en `memory/architecture_decisions.md` y los parches en `memory/error_solutions.md`.
+- El equipo dispone de MongoDB local o Atlas.
+- Node 26 está disponible en el entorno de evaluación.
+- El contenido inicial es demostrativo y será curado por especialistas.
+- El evaluador usará las credenciales de demostración.
+
+## 5. Control de calidad
+
+- Revisión de contratos antes de implementar.
+- Pruebas automatizadas por módulo.
+- Build de producción obligatorio antes de empaquetar.
+- Checklist de despliegue y de entrega.
+- Registro de decisiones y errores en `memory/`.
+
+## 6. Gestión de cambios
+
+1. Toda decisión relevante se registra en `memory/architecture_decisions.md`.
+2. Todo bug relevante se registra en `memory/error_solutions.md`.
+3. Los cambios de contrato se reflejan en `context/api_contracts.md`.
+4. Los cambios de alcance se reflejan en este documento.

@@ -1,0 +1,31 @@
+meta {
+  name: Crear reporte ciudadano (público)
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/reports
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "title": "Luminaria dañada en la plaza",
+    "description": "La luminaria frente al atrio no enciende desde hace tres noches.",
+    "category": "lighting",
+    "priority": "medium"
+  }
+}
+
+tests {
+  test("HTTP 201 y estado pending", function() {
+    expect(res.getStatus()).to.equal(201);
+    expect(res.getBody().data.reportStatus).to.equal("pending");
+  });
+}

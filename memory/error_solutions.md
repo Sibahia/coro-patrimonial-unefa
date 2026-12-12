@@ -131,3 +131,63 @@ Registro de errores, soluciones y parches aplicados.
 **Solución:** Rotar la contraseña (nuevo hash en los tres usuarios y variable `SEED_PASSWORD` actualizada en Render), dejar `adminPassword` vacío en los archivos versionados y pasar el valor con `--env-var` en la ejecución de Newman.
 
 **Verificación:** Newman vuelve a pasar 26 requests y 27 assertions sin fallos usando la credencial rotada; ningún secreto queda en los entornos versionados.
+
+## ES-014 - GeoJSON vacío rompía los índices `2dsphere` (2026-12-12)
+
+**Síntoma:** al crear un lugar sin coordenadas, MongoDB lanzaba `Can't extract geo keys` y el alta fallaba.
+
+**Causa:** el esquema guardaba `location: { type: 'Point', coordinates: [] }` por defecto; un Point sin dos coordenadas es inválido para `2dsphere`.
+
+**Solución:** hooks `pre('validate')` en POI, casonas y reportes que eliminan `location` cuando `coordinates` no tiene exactamente dos valores.
+
+**Verificación:** `tests/models.test.js` y `tests/api.test.js` crean registros sin ubicación sin errores.
+
+## ES-015 - El panel admin no podía consultar por slug (2026-12-12)
+
+**Síntoma:** los enlaces públicos usaban `slug`, pero el CRUD buscaba solo por `_id` y devolvía 404.
+
+**Causa:** el parámetro se validaba como ObjectId en todos los casos.
+
+**Solución:** `lookupParamsSchema` acepta ObjectId o slug; `helpers/crud.js` resuelve `getById` por `_id` o `slug`. Las mutaciones siguen exigiendo ObjectId con `idParamsSchema`.
+
+**Verificación:** pruebas de detalle público por slug y por id.
+
+## ES-016 - Errores de TypeScript al compilar el frontend (2026-12-12)
+
+**Síntoma:** `ng build` fallaba con propiedades inexistentes (`description` en `HeritageHouse`, `location` en `TourRoute`), `User._id` y tipos de `priority`.
+
+**Causa:** uniones de tipos demasiado estrictas en el editor admin y modelos frontend desalineados (`User.id` vs `User._id`).
+
+**Solución:** interfaz `Row` normalizada en `admin-content`, guardas por entidad (`rowDescription`), `User.id` como identificador, signal de prioridad tipada y respuesta `GuideReply` unificada.
+
+**Verificación:** `npm run build` finaliza sin errores y genera `backend/public/index.html`.
+
+## ES-017 - El build quedaba en `frontend/dist` y Express servía una SPA vacía (2026-12-12)
+
+**Síntoma:** tras compilar, `http://localhost:18516` mostraba 404 o una página antigua.
+
+**Causa:** la salida por defecto de Angular era `frontend/dist/frontend/browser`, mientras Express sirve `backend/public`.
+
+**Solución:** `outputPath: { base: "../backend/public", browser: "" }` en `angular.json`, de modo que el build escribe directamente en la carpeta servida.
+
+**Verificación:** `backend/public/index.html` y assets con hash presentes tras `npm run build`.
+
+## ES-018 - `npm start` y `npm run seed` apuntaban a rutas anteriores (`index.js` y `scripts/seeders/seed.js`) (2026-12-12)
+
+**Síntoma:** al ejecutar `npm start` o `npm run seed`, Node fallaba por módulo inexistente (`index.js`, `scripts/seeders/seed.js` y `../../databases/mongoDb/connection.js`).
+
+**Causa:** tras mover `index.js` → `app.js` y `scripts/seeders/seed.js` → `seed/seed.js`, quedaron referencias antiguas en `package.json`, `ecosystem.config.cjs` y el import relativo de `seed/seed.js`.
+
+**Solución:** actualizar `main`, `dev`, `start` y `seed` en `backend/package.json`, `script` en `backend/ecosystem.config.cjs` e importar `../databases/mongoDb/connection.js` en `backend/seed/seed.js`.
+
+**Verificación:** arranque de `backend/app.js` y ejecución de `seed/seed.js` validados contra MongoDB en memoria.
+
+## ES-019 - `ng build` de producción fallaba descargando Google Fonts (2026-12-12)
+
+**Síntoma:** `npm run build` fallaba con `Inlining of fonts failed ... socket hang up` contra `fonts.googleapis.com`.
+
+**Causa:** la configuración `production` de `@angular/build:application` intentaba descargar e inlinear fuentes externas durante el build.
+
+**Solución:** configurar `optimization.fonts.inline = false` en `frontend/angular.json` y sincronizar `frontend/package-lock.json`.
+
+**Verificación:** `npm ci` + `npm run build` compilan sin conexión externa en `backend/public/`.

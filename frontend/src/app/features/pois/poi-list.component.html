@@ -1,0 +1,85 @@
+<section class="page-hero">
+  <div class="container">
+    <p class="eyebrow">Catálogo patrimonial</p>
+    <div class="page-hero-row">
+      <div>
+        <h1 class="display-sm">Puntos de interés</h1>
+        <p class="lead">
+          Plazas, templos, museos y espacios que explican por qué Coro es la ciudad colonial
+          viva de Venezuela.
+        </p>
+      </div>
+      <div class="map-counter">
+        <strong>{{ total() }}</strong>
+        <span>lugares publicados</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="filter-bar">
+      <form class="search-bar search-bar-sm" (submit)="submit($event)" role="search">
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <input
+          type="search"
+          placeholder="Buscar por nombre, historia o etiqueta…"
+          aria-label="Buscar puntos de interés"
+          [value]="search()"
+          (input)="search.set($any($event.target).value)"
+        />
+        <button class="btn btn-primary btn-sm" type="submit">Buscar</button>
+      </form>
+    </div>
+
+    <div class="category-scroll">
+      <button type="button" class="chip" [class.is-active]="category() === 'all'" (click)="setCategory('all')">
+        Todos
+      </button>
+      @for (item of categories; track item.value) {
+        <button
+          type="button"
+          class="chip"
+          [class.is-active]="category() === item.value"
+          (click)="setCategory(item.value)"
+        >
+          <i class="bi" [class]="item.icon"></i> {{ item.label }}
+        </button>
+      }
+    </div>
+
+    @if (loading()) {
+      <div class="card-grid">
+        @for (item of [1, 2, 3, 4, 5, 6]; track item) {
+          <div class="skeleton card-skeleton"></div>
+        }
+      </div>
+    } @else if (points().length) {
+      <div class="card-grid">
+        @for (item of points(); track item._id) {
+          <app-catalog-card
+            kind="poi"
+            [title]="item.name"
+            [kicker]="kicker(item)"
+            [description]="item.shortDescription || item.description || ''"
+            [image]="item.images?.[0]"
+            [url]="'/puntos-de-interes/' + (item.slug ?? item._id)"
+            [meta]="meta(item)"
+            [badge]="item.isFeatured ? 'Destacado' : ''"
+            icon="bi-geo-alt-fill"
+          />
+        }
+      </div>
+    } @else {
+      <div class="empty-state">
+        <i class="bi bi-search"></i>
+        <h2>No encontramos lugares con ese criterio</h2>
+        <p>Prueba con otra palabra o explora todas las categorías.</p>
+        <button type="button" class="btn btn-outline" (click)="search.set(''); category.set('all'); load()">
+          Ver todos los lugares
+        </button>
+      </div>
+    }
+  </div>
+</section>

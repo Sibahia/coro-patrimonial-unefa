@@ -1,0 +1,18 @@
+meta {
+  name: Recomendaciones automáticas
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/recommendations?interests=historia&minutes=90
+  body: none
+  auth: none
+}
+
+tests {
+  test("HTTP 200 con criterios", function() {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().data).to.have.property("criteria");
+  });
+}

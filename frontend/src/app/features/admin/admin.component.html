@@ -1,0 +1,50 @@
+<section class="admin-page">
+  <div class="container">
+    <header class="admin-head">
+      <div>
+        <p class="eyebrow">Panel de gestión</p>
+        <h1 class="display-sm">Centro de control patrimonial</h1>
+        <p class="muted-small">
+          Publica fichas, ordena recorridos y atiende los reportes de la ciudadanía.
+        </p>
+      </div>
+      <div class="admin-user">
+        <span class="admin-role">{{ auth.role() }}</span>
+        <Strong>{{ auth.user()?.name }}</Strong>
+        <a routerLink="/" class="btn btn-outline btn-sm"><i class="bi bi-box-arrow-up-right"></i> Ver sitio</a>
+      </div>
+    </header>
+
+    <nav class="admin-tabs" aria-label="Secciones del panel">
+      @for (item of tabs; track item.id) {
+        @if (item.id !== 'users' || auth.isAdmin()) {
+          <button type="button" [class.is-active]="tab() === item.id" (click)="setTab(item.id)">
+            <i class="bi" [class]="item.icon"></i>
+            {{ item.label }}
+          </button>
+        }
+      }
+    </nav>
+
+    <div class="admin-body">
+      @switch (tab()) {
+        @case ('overview') {
+          <app-admin-overview (goTo)="setTab($event)" />
+        }
+        @case ('content') {
+          <app-admin-content />
+        }
+        @case ('reports') {
+          <app-admin-reports />
+        }
+        @case ('users') {
+          @if (auth.isAdmin()) {
+            <app-admin-users />
+          } @else {
+            <p class="empty-inline">Solo un administrador puede gestionar usuarios.</p>
+          }
+        }
+      }
+    </div>
+  </div>
+</section>

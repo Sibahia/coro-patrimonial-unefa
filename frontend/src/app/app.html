@@ -1,0 +1,24 @@
+<app-header />
+
+<main id="contenido">
+  <router-outlet />
+</main>
+
+<app-footer />
+
+<div class="toast-stack" aria-live="polite" aria-atomic="false">
+  @for (toast of toasts.toasts(); track toast.id) {
+    <div class="toast-item" [class.toast-success]="toast.kind === 'success'" [class.toast-error]="toast.kind === 'error'">
+      <i
+        class="bi"
+        [class.bi-check-circle-fill]="toast.kind === 'success'"
+        [class.bi-exclamation-triangle-fill]="toast.kind === 'error'"
+        [class.bi-info-circle-fill]="toast.kind === 'info'"
+      ></i>
+      <span>{{ toast.message }}</span>
+      <button type="button" aria-label="Cerrar aviso" (click)="toasts.dismiss(toast.id)">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+  }
+</div>

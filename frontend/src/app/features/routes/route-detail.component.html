@@ -1,0 +1,86 @@
+@if (loading()) {
+  <section class="section">
+    <div class="container">
+      <div class="skeleton detail-skeleton"></div>
+    </div>
+  </section>
+} @else if (notFound()) {
+  <section class="section">
+    <div class="container narrow center">
+      <p class="eyebrow">Recorrido no disponible</p>
+      <h1 class="display-sm">Esta ruta no está publicada</h1>
+      <p class="lead">Puede estar en revisión o haber sido retirada del catálogo.</p>
+      <a routerLink="/recorridos" class="btn btn-primary">Volver a los recorridos</a>
+    </div>
+  </section>
+} @else if (item(); as route) {
+  <section class="page-hero route-detail-hero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Ruta de navegación">
+        <a routerLink="/">Inicio</a>
+        <i class="bi bi-chevron-right"></i>
+        <a routerLink="/recorridos">Recorridos</a>
+        <i class="bi bi-chevron-right"></i>
+        <span>{{ route.name }}</span>
+      </nav>
+
+      <div class="route-detail-head">
+        <div>
+          <p class="eyebrow">{{ themeLabel(route.theme) }} · {{ difficultyLabel(route.difficulty) }}</p>
+          <h1 class="display-sm">{{ route.name }}</h1>
+          <p class="lead">{{ route.description }}</p>
+        </div>
+        <div class="route-stats">
+          <div><strong>{{ formatMinutes(route.durationMinutes) }}</strong><span>Duración</span></div>
+          <div><strong>{{ stops().length }}</strong><span>Paradas</span></div>
+          <div><strong>{{ route.distanceMeters ? (route.distanceMeters / 1000).toFixed(1) + ' km' : '—' }}</strong><span>Distancia</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section detail-body">
+    <div class="container route-detail-grid">
+      <div class="route-timeline">
+        <h2>El recorrido, parada por parada</h2>
+        @for (entry of stops(); track entry.stop.placeId + entry.stop.order) {
+          <article class="stop-card">
+            <div class="stop-number">{{ entry.stop.order }}</div>
+            <div class="stop-content">
+              <p class="card-kicker">{{ stopKicker(entry) }} · {{ entry.stop.estimatedMinutes || 10 }} min</p>
+              <h3>{{ entry.stop.title }}</h3>
+              <p>{{ stopDescription(entry) }}</p>
+              @if (entry.stop.notes) {
+                <p class="stop-note"><i class="bi bi-info-circle"></i> {{ entry.stop.notes }}</p>
+              }
+              <div class="stop-actions">
+                <a [routerLink]="stopUrl(entry.stop)" class="card-link">Ver ficha <i class="bi bi-arrow-right"></i></a>
+                @if (coordinatesFor(entry)) {
+                  <a [href]="mapsLink(coordinatesFor(entry))" target="_blank" rel="noopener" class="muted-link">
+                    <i class="bi bi-geo-alt"></i> Ubicar
+                  </a>
+                }
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+
+      <aside class="route-side">
+        <div class="aside-map sticky-map">
+          <app-map-view [markers]="markers()" height="360px" [zoom]="16" />
+          <p class="muted-small"><i class="bi bi-pin-map"></i> Paradas georreferenciadas del recorrido</p>
+        </div>
+
+        <div class="aside-card">
+          <h3><i class="bi bi-stars"></i> Profundiza con el guía</h3>
+          <p class="muted-small">
+            Pregunta por cualquier parada, pide una versión corta del recorrido o consulta
+            horarios y accesibilidad.
+          </p>
+          <a routerLink="/guia" class="btn btn-primary btn-sm">Abrir el guía IA</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+}
